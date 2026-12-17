@@ -490,16 +490,6 @@ For the mobile application, run `flutter analyze` and `flutter test` inside `mob
 
 CivicX simplifies civic reporting and tracking. It cannot guarantee that an authority will respond or physically resolve a problem. AI-generated output and authority-reported resolution require appropriate verification.
 
-## Team
-
-| Member | Roll number |
-| --- | --- |
-| Rishu Kumar | 24501A4246 |
-| P Venkatesh | 23501A4239 |
-| V Chaitanya Sai | 24501A4261 |
-| A Yaswanth | 24501A4206 |
-
-**Institution:** Prasad V. Potluri Siddhartha Institute of Technology (PVPSIT)
 
 ---
 
