@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import logging
 import math
+import threading
 import time
 from typing import Any, Dict, List, NoReturn, Optional, Tuple
 import uuid
@@ -177,6 +178,10 @@ class MongoRepository:
         self._client = client
         self._indexes_ready = False
         self._migrations_ready = False
+        self._init_lock = threading.Lock()
+        self._health_cache_lock = threading.Lock()
+        self._health_cache_ts: float = 0.0
+        self._health_cache_report: Optional[Dict[str, Any]] = None
 
     def close(self) -> None:
         if self._client is not None:
@@ -200,6 +205,8 @@ class MongoRepository:
                 "socketTimeoutMS": 30000,
                 "maxIdleTimeMS": 30000,
                 "heartbeatFrequencyMS": 10000,
+                "maxPoolSize": 10,
+                "minPoolSize": 0,
                 "retryReads": True,
                 "retryWrites": True,
             }
@@ -246,7 +253,8 @@ class MongoRepository:
 
     @property
     def db(self):
-        return self._get_client()[self._settings.MONGODB_DB_NAME]
+        db_name = self._settings.MONGODB_DB_NAME.strip() or "one_click_report"
+        return self._get_client()[db_name]
 
     def ensure_indexes(self) -> None:
         """
@@ -255,14 +263,17 @@ class MongoRepository:
         """
         if self._indexes_ready:
             return
-        if self._is_mock_client():
-            self._indexes_ready = True
-            return
-        try:
-            ensure_all_indexes(self.db)
-            self._indexes_ready = True
-        except PyMongoError as exc:
-            _raise_db_error("ensure_indexes", exc)
+        with self._init_lock:
+            if self._indexes_ready:
+                return
+            if self._is_mock_client():
+                self._indexes_ready = True
+                return
+            try:
+                ensure_all_indexes(self.db)
+                self._indexes_ready = True
+            except PyMongoError as exc:
+                _raise_db_error("ensure_indexes", exc)
 
     def run_migrations(self, force_resync_reference: bool = False) -> Dict[str, Any]:
         """Run backward-compatible, idempotent MongoDB migrations cleanly."""
@@ -270,13 +281,47 @@ class MongoRepository:
             return {"executed": [], "skipped": True}
         if not self._settings.MONGODB_URI.strip() or self._is_mock_client():
             return {"executed": [], "skipped": True}
-        try:
-            self.ensure_indexes()
-            result = run_all_migrations(self.db, self._settings, force_resync_reference=force_resync_reference)
-            self._migrations_ready = True
-            return result
-        except PyMongoError as exc:
-            _raise_db_error("run_migrations", exc)
+        with self._init_lock:
+            if self._migrations_ready and not force_resync_reference:
+                return {"executed": [], "skipped": True}
+            try:
+                if not self._indexes_ready:
+                    ensure_all_indexes(self.db)
+                    self._indexes_ready = True
+                result = run_all_migrations(self.db, self._settings, force_resync_reference=force_resync_reference)
+                self._migrations_ready = True
+                return result
+            except PyMongoError as exc:
+                _raise_db_error("run_migrations", exc)
+
+    def fast_health_check(self, cache_ttl_seconds: float = 15.0) -> Dict[str, Any]:
+        """
+        Lightweight cached MongoDB ping suitable for frequent PaaS /health probes.
+        Avoids scanning all collections and indexes on every health check.
+        """
+        now_mono = time.monotonic()
+        with self._health_cache_lock:
+            if self._health_cache_report is not None and (now_mono - self._health_cache_ts) < cache_ttl_seconds:
+                return dict(self._health_cache_report)
+
+        ok, err = self.ping()
+        db_name = self._settings.MONGODB_DB_NAME.strip() or "one_click_report"
+        report: Dict[str, Any] = {
+            "connected": ok,
+            "server_reachable": ok,
+            "auth_succeeded": ok,
+            "database_accessible": ok,
+            "collections_accessible": ok,
+            "indexes_ready": self._indexes_ready,
+            "migrations_ready": self._migrations_ready,
+            "database_name": db_name,
+            "read_write_verified": None,
+            "error": err,
+        }
+        with self._health_cache_lock:
+            self._health_cache_ts = time.monotonic()
+            self._health_cache_report = dict(report)
+        return report
 
     def ping(self) -> Tuple[bool, Optional[str]]:
         """Check MongoDB health without leaking URI credentials."""
@@ -1413,8 +1458,17 @@ class MongoRepository:
         }
         if user_id:
             query["user_id"] = str(user_id)
+        projection = {
+            "rag_sources": 0,
+            "visual_evidence": 0,
+            "generated_complaint": 0,
+            "image_metadata": 0,
+            "eligible_authorities": 0,
+            "ambiguity_info": 0,
+            "duplicate_warning": 0,
+        }
         try:
-            cursor = self.db["complaints"].find(query).sort("updated_at", DESCENDING).limit(max(1, limit))
+            cursor = self.db["complaints"].find(query, projection).sort("updated_at", DESCENDING).limit(max(1, limit))
             return [c for c in (_normalize_complaint_doc(d) for d in cursor) if c is not None]
         except PyMongoError as exc:
             _raise_db_error("list_active_email_tracked_complaints", exc)
@@ -1443,3 +1497,72 @@ class MongoRepository:
             }
         except PyMongoError as exc:
             _raise_db_error("delete_user_account_and_data", exc)
+
+    def get_user_preferences(self, user_id: str) -> Dict[str, Any]:
+        defaults = {
+            "language": "en",
+            "push_enabled": True,
+            "email_updates_enabled": True,
+            "resolution_alerts_enabled": True,
+            "gmail_expiry_alerts_enabled": True,
+        }
+        try:
+            oid = ObjectId(str(user_id)) if ObjectId.is_valid(str(user_id)) else str(user_id)
+            doc = self.db["users"].find_one({"_id": oid}, {"preferences": 1})
+            prefs = (doc or {}).get("preferences") or {}
+            return {**defaults, **{k: v for k, v in prefs.items() if k in defaults}}
+        except PyMongoError as exc:
+            _raise_db_error("get_user_preferences", exc)
+
+    def update_user_preferences(self, user_id: str, updates: Dict[str, Any]) -> Dict[str, Any]:
+        current = self.get_user_preferences(user_id)
+        allowed = {"language", "push_enabled", "email_updates_enabled", "resolution_alerts_enabled", "gmail_expiry_alerts_enabled"}
+        merged = {**current, **{k: v for k, v in updates.items() if k in allowed and v is not None}}
+        try:
+            oid = ObjectId(str(user_id)) if ObjectId.is_valid(str(user_id)) else str(user_id)
+            self.db["users"].update_one(
+                {"_id": oid},
+                {"$set": {"preferences": merged, "updated_at": datetime.now(timezone.utc)}},
+            )
+            return merged
+        except PyMongoError as exc:
+            _raise_db_error("update_user_preferences", exc)
+
+    def register_device_token(self, user_id: str, fcm_token: str, platform: str = "android") -> Dict[str, Any]:
+        now = datetime.now(timezone.utc)
+        cleaned_token = str(fcm_token or "").strip()
+        try:
+            oid = ObjectId(str(user_id)) if ObjectId.is_valid(str(user_id)) else str(user_id)
+            self.db["users"].update_one(
+                {"_id": oid},
+                {
+                    "$pull": {"device_tokens": {"token": cleaned_token}},
+                },
+            )
+            self.db["users"].update_one(
+                {"_id": oid},
+                {
+                    "$push": {
+                        "device_tokens": {
+                            "$each": [{"token": cleaned_token, "platform": platform, "updated_at": now}],
+                            "$slice": -5,
+                        }
+                    },
+                    "$set": {"updated_at": now},
+                },
+            )
+            return {"registered": True, "platform": platform}
+        except PyMongoError as exc:
+            _raise_db_error("register_device_token", exc)
+
+    def unregister_device_token(self, user_id: str, fcm_token: str) -> bool:
+        cleaned_token = str(fcm_token or "").strip()
+        try:
+            oid = ObjectId(str(user_id)) if ObjectId.is_valid(str(user_id)) else str(user_id)
+            res = self.db["users"].update_one(
+                {"_id": oid},
+                {"$pull": {"device_tokens": {"token": cleaned_token}}},
+            )
+            return res.modified_count > 0
+        except PyMongoError as exc:
+            _raise_db_error("unregister_device_token", exc)

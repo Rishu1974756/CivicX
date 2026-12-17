@@ -7,10 +7,11 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import Settings, get_settings
-from app.core.exceptions import AuthenticationError, ConflictError
+from app.core.exceptions import AuthenticationError, ConfigurationError, ConflictError, ValidationError
 from app.core.google_oauth import (
     build_google_authorization_url,
     exchange_google_code_for_profile,
+    verify_google_id_token,
 )
 from app.core.rate_limit import enforce_rate_limit
 from app.core.security import (
@@ -74,6 +75,7 @@ class RegisterRequest(BaseModel):
     mobile_number: str
     email: str
     password: str = Field(..., min_length=8, max_length=72)
+    terms_accepted: bool = True
 
     @field_validator("full_name")
     @classmethod
@@ -128,11 +130,24 @@ class AuthTokenResponse(BaseModel):
 class GoogleAuthUrlResponse(BaseModel):
     authorization_url: str
     configured: bool = True
+    server_client_id: Optional[str] = None
 
 
 class GoogleCallbackRequest(BaseModel):
     code: str = Field(..., min_length=1)
     state: str = Field(..., min_length=1)
+
+
+class GoogleIdTokenRequest(BaseModel):
+    id_token: str = Field(..., min_length=10)
+
+
+class UserPreferencesRequest(BaseModel):
+    language: Optional[str] = Field(None, pattern="^(en|hi|te|ta|kn|mr)$")
+    push_enabled: Optional[bool] = None
+    email_updates_enabled: Optional[bool] = None
+    resolution_alerts_enabled: Optional[bool] = None
+    gmail_expiry_alerts_enabled: Optional[bool] = None
 
 
 class GoogleCallbackResponse(BaseModel):
@@ -250,6 +265,8 @@ def register(
         enabled=settings.RATE_LIMIT_ENABLED,
         limiter=getattr(request.app.state, "rate_limiter", None),
     )
+    if not payload.terms_accepted:
+        raise ValidationError("You must accept the CivicX Terms of Service and Privacy Policy to register.")
     email = normalize_email(payload.email)
     mobile = normalize_mobile_number(payload.mobile_number)
     password_hash = hash_password(payload.password)
@@ -407,37 +424,21 @@ def update_profile(
 def get_google_auth_url(settings: Settings = Depends(get_settings)):
     """Return Google OAuth consent URL with a signed state + PKCE token if configured."""
     auth_url, _ = build_google_authorization_url(settings)
-    return GoogleAuthUrlResponse(authorization_url=auth_url, configured=True)
+    return GoogleAuthUrlResponse(
+        authorization_url=auth_url,
+        configured=True,
+        server_client_id=settings.GOOGLE_CLIENT_ID.strip() or None,
+    )
 
 
-@router.post("/google/callback", response_model=GoogleCallbackResponse)
-def google_oauth_callback(
-    payload: GoogleCallbackRequest,
+def _complete_google_profile_login(
+    *,
+    profile: Any,
     request: Request,
-    repo: MongoRepository = Depends(get_repository),
-    settings: Settings = Depends(get_settings),
-):
-    """
-    Exchange Google OAuth code for a verified ID token:
-    - Case 1: Known google_id -> log in immediately, preserve profile & update login timestamp.
-    - Case 2: Existing local email without this google_id -> require one-time password ownership verification.
-    - Case 3: New verified Google user -> create MongoDB record and authenticate.
-    """
+    repo: MongoRepository,
+    settings: Settings,
+) -> GoogleCallbackResponse:
     client_ip = request.client.host if request.client else "unknown"
-    enforce_rate_limit(
-        "auth_google",
-        client_ip,
-        max_attempts=settings.AUTH_RATE_LIMIT_MAX_ATTEMPTS,
-        window_seconds=settings.AUTH_RATE_LIMIT_WINDOW_SECONDS,
-        enabled=settings.RATE_LIMIT_ENABLED,
-        limiter=getattr(request.app.state, "rate_limiter", None),
-    )
-    profile = exchange_google_code_for_profile(
-        code=payload.code,
-        state=payload.state,
-        settings=settings,
-    )
-
     user_agent = request.headers.get("user-agent")
     user = repo.get_user_by_google_id(profile.google_id)
     if user:
@@ -532,6 +533,54 @@ def google_oauth_callback(
         access_token=token,
         user=_to_user_response(user),
     )
+
+
+@router.post("/google/callback", response_model=GoogleCallbackResponse)
+def google_oauth_callback(
+    payload: GoogleCallbackRequest,
+    request: Request,
+    repo: MongoRepository = Depends(get_repository),
+    settings: Settings = Depends(get_settings),
+):
+    """Exchange Google OAuth authorization code (web flow) and complete verified citizen session."""
+    client_ip = request.client.host if request.client else "unknown"
+    enforce_rate_limit(
+        "auth_google",
+        client_ip,
+        max_attempts=settings.AUTH_RATE_LIMIT_MAX_ATTEMPTS,
+        window_seconds=settings.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+        enabled=settings.RATE_LIMIT_ENABLED,
+        limiter=getattr(request.app.state, "rate_limiter", None),
+    )
+    profile = exchange_google_code_for_profile(
+        code=payload.code,
+        state=payload.state,
+        settings=settings,
+    )
+    return _complete_google_profile_login(profile=profile, request=request, repo=repo, settings=settings)
+
+
+@router.post("/google/id-token", response_model=GoogleCallbackResponse)
+def google_mobile_id_token_login(
+    payload: GoogleIdTokenRequest,
+    request: Request,
+    repo: MongoRepository = Depends(get_repository),
+    settings: Settings = Depends(get_settings),
+):
+    """Verify native mobile Google Sign-In ID token and issue CivicX session (with linking challenge protection)."""
+    if not settings.GOOGLE_CLIENT_ID.strip():
+        raise ConfigurationError("Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID).")
+    client_ip = request.client.host if request.client else "unknown"
+    enforce_rate_limit(
+        "auth_google_mobile",
+        client_ip,
+        max_attempts=settings.AUTH_RATE_LIMIT_MAX_ATTEMPTS,
+        window_seconds=settings.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+        enabled=settings.RATE_LIMIT_ENABLED,
+        limiter=getattr(request.app.state, "rate_limiter", None),
+    )
+    profile = verify_google_id_token(payload.id_token.strip(), settings)
+    return _complete_google_profile_login(profile=profile, request=request, repo=repo, settings=settings)
 
 
 @router.post("/google/link", response_model=AuthTokenResponse)
@@ -682,6 +731,7 @@ def _serialize_gmail_status(conn: Optional[dict], settings: Settings) -> GmailCo
 @router.get("/gmail/url", response_model=GmailAuthUrlResponse)
 def get_gmail_auth_url(
     next_path: str = Query(default="/profile", alias="next"),
+    platform: str = Query(default="web"),
     current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
@@ -692,6 +742,7 @@ def get_gmail_auth_url(
         user_id=current_user["id"],
         login_hint=hint,
         next_path=next_path,
+        client_platform=platform,
     )
     return GmailAuthUrlResponse(
         authorization_url=url,
@@ -739,19 +790,25 @@ def gmail_oauth_callback(
 
     state_claims = verify_oauth_state_token(state or "", settings, provider="gmail")
     next_path = sanitize_next_path(state_claims.get("next"))
+    client_platform = str(state_claims.get("platform") or "web")
     frontend_base = settings.FRONTEND_URL.strip().rstrip("/") or "http://localhost:5174"
+
+    def _callback_redirect_url(qs: str) -> str:
+        if client_platform == "mobile":
+            return f"civicx://oauth/gmail?{qs}"
+        return f"{frontend_base}{next_path}?{qs}"
 
     if error:
         if response_format == "json":
             raise AuthenticationError(f"Gmail permission request was declined ({error}).")
         qs = urlencode({"gmail": "denied", "message": f"Google Gmail authorization declined ({error})."})
-        return RedirectResponse(url=f"{frontend_base}{next_path}?{qs}", status_code=status.HTTP_302_FOUND)
+        return RedirectResponse(url=_callback_redirect_url(qs), status_code=status.HTTP_302_FOUND)
 
     if not code:
         if response_format == "json":
             raise AuthenticationError("Missing authorization code from Google.")
         qs = urlencode({"gmail": "error", "message": "Missing authorization code from Google."})
-        return RedirectResponse(url=f"{frontend_base}{next_path}?{qs}", status_code=status.HTTP_302_FOUND)
+        return RedirectResponse(url=_callback_redirect_url(qs), status_code=status.HTTP_302_FOUND)
 
     try:
         exchanged = exchange_gmail_code(code=code, state=state or "", settings=settings)
@@ -803,13 +860,13 @@ def gmail_oauth_callback(
             raise
         err_msg = getattr(exc, "message", None) or str(exc) or "Gmail connection failed."
         qs = urlencode({"gmail": "error", "message": err_msg[:220]})
-        return RedirectResponse(url=f"{frontend_base}{next_path}?{qs}", status_code=status.HTTP_302_FOUND)
+        return RedirectResponse(url=_callback_redirect_url(qs), status_code=status.HTTP_302_FOUND)
 
     if response_format == "json":
         return _serialize_gmail_status(conn_doc, settings)
 
     qs = urlencode({"gmail": "connected"})
-    return RedirectResponse(url=f"{frontend_base}{next_path}?{qs}", status_code=status.HTTP_302_FOUND)
+    return RedirectResponse(url=_callback_redirect_url(qs), status_code=status.HTTP_302_FOUND)
 
 
 @router.post("/gmail/disconnect")
@@ -880,3 +937,32 @@ def delete_my_account(
         "message": "Your CivicX account, Gmail OAuth tokens, and personal records have been deleted.",
         "summary": summary,
     }
+
+
+@router.get("/preferences")
+def get_preferences(
+    current_user: dict = Depends(get_current_user),
+    repo: MongoRepository = Depends(get_repository),
+):
+    """Return citizen language and notification preferences."""
+    if hasattr(repo, "get_user_preferences"):
+        return repo.get_user_preferences(current_user["id"])
+    return {
+        "language": "en",
+        "push_enabled": True,
+        "email_updates_enabled": True,
+        "resolution_alerts_enabled": True,
+        "gmail_expiry_alerts_enabled": True,
+    }
+
+
+@router.put("/preferences")
+def update_preferences(
+    payload: UserPreferencesRequest,
+    current_user: dict = Depends(get_current_user),
+    repo: MongoRepository = Depends(get_repository),
+):
+    """Persist citizen language & notification preference changes."""
+    if not hasattr(repo, "update_user_preferences"):
+        return payload.model_dump(exclude_none=True)
+    return repo.update_user_preferences(current_user["id"], payload.model_dump(exclude_none=True))

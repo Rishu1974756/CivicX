@@ -1,9 +1,8 @@
 import logging
+import math
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
-import chromadb
-from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 
@@ -25,10 +24,12 @@ class ChromaKnowledgeBase:
         persist_directory: str,
         embedding_function: Embeddings,
         collection_name: str = "civic_authority_docs",
-        client: Optional[chromadb.api.ClientAPI] = None,
+        client: Optional[Any] = None,
         remote_host: str = "",
         remote_port: int = 8001,
     ) -> None:
+        import chromadb
+
         self._persist_dir = Path(persist_directory)
         self._persist_dir.mkdir(parents=True, exist_ok=True)
         self._collection_name = collection_name
@@ -41,11 +42,76 @@ class ChromaKnowledgeBase:
             self._client = chromadb.HttpClient(host=remote_host.strip(), port=remote_port)
         else:
             self._client = chromadb.PersistentClient(path=str(self._persist_dir))
-        self._store = Chroma(
+        self._store = self._create_store()
+
+    def _create_store(self):
+        from langchain_chroma import Chroma
+
+        return Chroma(
             client=self._client,
-            collection_name=collection_name,
-            embedding_function=embedding_function,
+            collection_name=self._collection_name,
+            embedding_function=self._embedding,
         )
+
+    def _stamp_embedding_signature(self) -> None:
+        sig = getattr(self._embedding, "embedding_signature", None)
+        if not sig:
+            return
+        try:
+            col = self._store._collection
+            cur_meta = dict(getattr(col, "metadata", None) or {})
+            if cur_meta.get("embedding_signature") != sig:
+                cur_meta["embedding_signature"] = sig
+                col.modify(metadata=cur_meta)
+        except Exception:
+            pass
+
+    def check_embedding_compatibility(self, min_cosine: float = 0.85) -> Tuple[bool, str]:
+        """Verify stored Chroma vectors match the active embedding model dimensions and vector space."""
+        try:
+            if self.count_all() == 0:
+                return True, "empty"
+            sample = self._store._collection.peek(limit=1)
+            docs = sample.get("documents") or []
+            embs = sample.get("embeddings")
+            if not docs or embs is None or len(embs) == 0:
+                return True, "no_sample"
+
+            stored_vec = [float(x) for x in embs[0]]
+            probe_vec = [float(x) for x in self._embedding.embed_query(str(docs[0]))]
+            if len(stored_vec) != len(probe_vec):
+                return False, f"dimension_mismatch:{len(stored_vec)}!={len(probe_vec)}"
+
+            norm_s = math.sqrt(sum(v * v for v in stored_vec))
+            norm_p = math.sqrt(sum(v * v for v in probe_vec))
+            if norm_s == 0.0 or norm_p == 0.0:
+                return False, "zero_norm_vector"
+            cos = sum(a * b for a, b in zip(stored_vec, probe_vec)) / (norm_s * norm_p)
+
+            col_meta = getattr(self._store._collection, "metadata", None) or {}
+            sig = getattr(self._embedding, "embedding_signature", None)
+            stored_sig = col_meta.get("embedding_signature")
+            if sig and stored_sig and stored_sig != sig and cos < 0.92:
+                return False, f"signature_mismatch:{stored_sig}->{sig}:cos={cos:.3f}"
+            if cos < min_cosine:
+                return False, f"cosine_drift:{cos:.3f}"
+            return True, f"compatible:cos={cos:.4f}"
+        except Exception as exc:
+            logger.warning("Embedding compatibility check skipped (%s).", type(exc).__name__)
+            return True, "check_skipped"
+
+    def reset_collection(self) -> None:
+        """Safely clear and recreate the Chroma collection prior to a full vector rebuild."""
+        try:
+            self._client.delete_collection(name=self._collection_name)
+        except Exception:
+            existing = self._store._collection.get(include=[])
+            ids = existing.get("ids") or []
+            if ids:
+                self._store._collection.delete(ids=ids)
+        self._store = self._create_store()
+        self._authority_counts.clear()
+        self._mutation_version += 1
 
     def count_all(self) -> int:
         return self._store._collection.count()
@@ -83,6 +149,7 @@ class ChromaKnowledgeBase:
         )
         ids = [f"{authority_id}::{source_name}::{i}" for i in range(len(documents))]
         self._store.add_documents(documents=documents, ids=ids)
+        self._stamp_embedding_signature()
         self._authority_counts.pop(authority_id, None)
         self._mutation_version += 1
         return len(documents)
@@ -137,15 +204,27 @@ class ChromaKnowledgeBase:
         top_k: int = 4,
     ) -> List[Tuple[Document, float]]:
         """Retrieve relevant chunks strictly filtered by authority_id."""
-        available = self.count_for_authority(authority_id)
-        if available == 0:
-            return []
-        k = min(top_k, available)
-        return self._store.similarity_search_with_relevance_scores(
-            query=query,
-            k=k,
-            filter={"authority_id": authority_id},
-        )
+        for attempt in range(2):
+            try:
+                available = self.count_for_authority(authority_id)
+                if available == 0:
+                    return []
+                k = min(top_k, available)
+                return self._store.similarity_search_with_relevance_scores(
+                    query=query,
+                    k=k,
+                    filter={"authority_id": authority_id},
+                )
+            except Exception as exc:
+                if attempt == 0 and (
+                    type(exc).__name__ == "NotFoundError"
+                    or "does not exist" in str(exc).lower()
+                ):
+                    self._authority_counts.clear()
+                    self._store = self._create_store()
+                    continue
+                raise
+        return []
 
 
 DEFAULT_KNOWLEDGE_MANIFEST = [
@@ -213,7 +292,16 @@ def seed_knowledge_base(
     force: bool = False,
     repo: Optional[object] = None,
 ) -> int:
-    """Ingest all manifest documents present under settings.KNOWLEDGE_DIR incrementally."""
+    """Ingest all manifest documents present under settings.KNOWLEDGE_DIR incrementally, rebuilding if vectors are incompatible."""
+    if force:
+        kb.reset_collection()
+    else:
+        compatible, reason = kb.check_embedding_compatibility()
+        if not compatible:
+            logger.warning("Rebuilding ChromaDB vector store due to embedding change (%s).", reason)
+            kb.reset_collection()
+            force = True
+
     knowledge_dir = Path(settings.KNOWLEDGE_DIR)
     total_chunks = 0
     for entry in DEFAULT_KNOWLEDGE_MANIFEST:
@@ -232,4 +320,6 @@ def seed_knowledge_base(
             version=str(entry.get("version", "1.0")),
             source_url=entry.get("source_url"),
         )
+    if total_chunks == 0:
+        kb._stamp_embedding_signature()
     return total_chunks

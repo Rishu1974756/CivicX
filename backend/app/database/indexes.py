@@ -6,7 +6,7 @@ from pymongo import ASCENDING, DESCENDING, GEOSPHERE
 from pymongo.errors import PyMongoError
 
 logger = logging.getLogger(__name__)
-_ACTIVE_INDEX_CACHE: ContextVar[Optional[Dict[str, Set[str]]]] = ContextVar("_ACTIVE_INDEX_CACHE", default=None)
+_ACTIVE_INDEX_CACHE: ContextVar[Optional[Dict[str, Dict[str, Any]]]] = ContextVar("_ACTIVE_INDEX_CACHE", default=None)
 
 
 CORE_COLLECTION_NAMES: Tuple[str, ...] = (
@@ -59,18 +59,72 @@ def detect_duplicate_values(collection: Any, field: str) -> List[Any]:
         return []
 
 
-def _existing_index_names(collection: Any, cache: Optional[Dict[str, Set[str]]] = None) -> Set[str]:
+def _normalize_filter_doc(val: Any) -> Any:
+    if isinstance(val, dict):
+        return {str(k): _normalize_filter_doc(v) for k, v in sorted(val.items())}
+    if isinstance(val, list):
+        return [_normalize_filter_doc(item) for item in val]
+    return val
+
+
+def _normalize_index_keys(keys: List[Tuple[str, Any]]) -> List[Tuple[str, Any]]:
+    return [(str(k), int(v) if isinstance(v, (int, float)) else v) for k, v in keys]
+
+
+def _existing_index_info(
+    collection: Any,
+    cache: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     active_cache = cache if cache is not None else _ACTIVE_INDEX_CACHE.get()
     if active_cache is None:
-        return set()
+        try:
+            info = collection.index_information()
+            return info if isinstance(info, dict) else {}
+        except Exception:
+            return {}
     cname = str(getattr(collection, "name", id(collection)))
     if cname not in active_cache:
         try:
             info = collection.index_information()
-            active_cache[cname] = set(info.keys()) if isinstance(info, dict) else set()
+            active_cache[cname] = info if isinstance(info, dict) else {}
         except Exception:
-            active_cache[cname] = set()
+            active_cache[cname] = {}
     return active_cache[cname]
+
+
+def _has_equivalent_index(
+    collection: Any,
+    keys: List[Tuple[str, Any]],
+    name: Optional[str] = None,
+    unique: bool = False,
+    partial_filter: Optional[Dict[str, Any]] = None,
+    expire_after_seconds: Optional[int] = None,
+    cache: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> bool:
+    info = _existing_index_info(collection, cache)
+    if name and name in info:
+        return True
+    target_keys = _normalize_index_keys(keys)
+    target_partial = _normalize_filter_doc(partial_filter) if partial_filter is not None else None
+    for idx_spec in info.values():
+        if not isinstance(idx_spec, dict):
+            continue
+        raw_keys = idx_spec.get("key") or []
+        if _normalize_index_keys(list(raw_keys)) != target_keys:
+            continue
+        if bool(unique) != bool(idx_spec.get("unique", False)):
+            continue
+        if expire_after_seconds is not None and idx_spec.get("expireAfterSeconds") != expire_after_seconds:
+            continue
+        existing_partial = (
+            _normalize_filter_doc(dict(idx_spec["partialFilterExpression"]))
+            if idx_spec.get("partialFilterExpression") is not None
+            else None
+        )
+        if target_partial != existing_partial:
+            continue
+        return True
+    return False
 
 
 def _safe_unique_index(
@@ -80,9 +134,16 @@ def _safe_unique_index(
     partial_filter: Dict[str, Any],
     duplicate_field: str | None = None,
     conflicts: List[str] | None = None,
-    index_cache: Dict[str, set[str]] | None = None,
+    index_cache: Dict[str, Dict[str, Any]] | None = None,
 ) -> bool:
-    if name in _existing_index_names(collection, index_cache):
+    if _has_equivalent_index(
+        collection,
+        keys=keys,
+        name=name,
+        unique=True,
+        partial_filter=partial_filter,
+        cache=index_cache,
+    ):
         return True
     if duplicate_field:
         dups = detect_duplicate_values(collection, duplicate_field)
@@ -99,6 +160,12 @@ def _safe_unique_index(
             unique=True,
             partialFilterExpression=partial_filter,
         )
+        info = _existing_index_info(collection, index_cache)
+        info[name] = {
+            "key": _normalize_index_keys(keys),
+            "unique": True,
+            "partialFilterExpression": partial_filter,
+        }
         return True
     except PyMongoError as exc:
         logger.warning("Index creation warning for %s: %s", name, type(exc).__name__)
@@ -112,16 +179,29 @@ def _safe_index(
     keys: List[Tuple[str, Any]],
     name: str | None = None,
     conflicts: List[str] | None = None,
-    index_cache: Dict[str, set[str]] | None = None,
+    index_cache: Dict[str, Dict[str, Any]] | None = None,
     **kwargs: Any,
 ) -> bool:
-    if name and name in _existing_index_names(collection, index_cache):
+    expire_sec = kwargs.get("expireAfterSeconds")
+    partial_filter = kwargs.get("partialFilterExpression")
+    if _has_equivalent_index(
+        collection,
+        keys=keys,
+        name=name,
+        unique=bool(kwargs.get("unique", False)),
+        partial_filter=partial_filter,
+        expire_after_seconds=expire_sec,
+        cache=index_cache,
+    ):
         return True
     try:
         if name:
             collection.create_index(keys, name=name, **kwargs)
         else:
             collection.create_index(keys, **kwargs)
+        info = _existing_index_info(collection, index_cache)
+        if name:
+            info[name] = {"key": _normalize_index_keys(keys), **kwargs}
         return True
     except PyMongoError as exc:
         logger.warning("Non-fatal index sync warning on %s (%s): %s", getattr(collection, "name", "?"), name or keys, type(exc).__name__)
@@ -327,7 +407,7 @@ def _ensure_all_indexes_impl(db: Any) -> Dict[str, Any]:
     _safe_unique_index(
         db["gmail_connections"],
         [("user_id", ASCENDING)],
-        name="gmail_connections_uid_unique_idx",
+        name="gmail_connections_user_unique_idx",
         partial_filter={"user_id": {"$type": "string"}},
         conflicts=conflicts,
     )

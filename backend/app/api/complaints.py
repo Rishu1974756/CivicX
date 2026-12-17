@@ -374,6 +374,9 @@ async def _run_analysis_pipeline(
     manual_issue_type: Optional[str],
     manual_description: Optional[str],
     manual_address: Optional[str],
+    capture_source: str = "live_camera",
+    client_surface: str = "web",
+    captured_at: Optional[str] = None,
     current_user: dict,
     repo: MongoRepository,
     resolver: AuthorityResolver,
@@ -402,6 +405,10 @@ async def _run_analysis_pipeline(
     if now_mono - _LAST_STAGING_SWEEP_AT > 600.0:
         _LAST_STAGING_SWEEP_AT = now_mono
         asyncio.create_task(asyncio.to_thread(purge_stale_staging_files, staging_dir, 86400))
+
+    # Anti-abuse check for mobile production mode: disallow gallery uploads in production
+    if not settings.is_demo_mode and client_surface.strip().lower() == "mobile" and capture_source.strip().lower() != "live_camera":
+        raise ValidationError("Production mobile reporting requires live camera capture; gallery uploads are allowed only in Demo mode.")
 
     # Stage 1: Single-pass image validation, EXIF strip & fast resize
     await _emit("optimizing_photo", "in_progress")
@@ -655,6 +662,9 @@ async def _run_analysis_pipeline(
         "analysis_id": analysis_id,
         "user_id": current_user["id"],
         "app_mode": settings.app_mode,
+        "capture_source": capture_source.strip().lower() or "live_camera",
+        "client_surface": client_surface.strip().lower() or "web",
+        "captured_at": captured_at.strip() if captured_at else now.isoformat(),
         "image_hash": validated_img.sha256,
         "image_phash": validated_img.phash,
         "image_mime_type": validated_img.mime_type,
@@ -746,6 +756,9 @@ async def analyze_complaint(
     manual_issue_type: Optional[str] = Form(None),
     manual_description: Optional[str] = Form(None),
     manual_address: Optional[str] = Form(None),
+    capture_source: str = Form("live_camera"),
+    client_surface: str = Form("web"),
+    captured_at: Optional[str] = Form(None),
     current_user: dict = Depends(get_current_user),
     repo: MongoRepository = Depends(get_repository),
     resolver: AuthorityResolver = Depends(get_authority_resolver),
@@ -789,6 +802,9 @@ async def analyze_complaint(
             manual_issue_type=manual_issue_type,
             manual_description=manual_description,
             manual_address=manual_address,
+            capture_source=capture_source,
+            client_surface=client_surface,
+            captured_at=captured_at,
             current_user=current_user,
             repo=repo,
             resolver=resolver,
@@ -821,6 +837,9 @@ async def analyze_complaint(
                 manual_issue_type=manual_issue_type,
                 manual_description=manual_description,
                 manual_address=manual_address,
+                capture_source=capture_source,
+                client_surface=client_surface,
+                captured_at=captured_at,
                 current_user=current_user,
                 repo=repo,
                 resolver=resolver,

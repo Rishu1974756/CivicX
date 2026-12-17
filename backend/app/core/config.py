@@ -1,9 +1,10 @@
 from functools import lru_cache
+import os
 from pathlib import Path
-from typing import List
+from typing import Any, List
 import secrets
 
-from pydantic import Field
+from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -100,6 +101,7 @@ class Settings(BaseSettings):
     GMAIL_SERVICE_EMAIL: str = ""
     GMAIL_POLL_INTERVAL_SECONDS: int = 10
     GMAIL_MONITORING_ENABLED: bool = False
+    GMAIL_MAX_THREADS_PER_CYCLE: int = 25
 
     # Geocoding & HTTP
     NOMINATIM_URL: str = "https://nominatim.openstreetmap.org/reverse"
@@ -116,6 +118,41 @@ class Settings(BaseSettings):
     CHROMA_SERVER_HOST: str = ""
     CHROMA_SERVER_PORT: int = 8001
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    EMBEDDING_CACHE_DIR: str = str(PROJECT_ROOT / "backend" / ".model_cache")
+    EMBEDDING_QUANTIZED: bool = False
+    RAG_WARMUP_ON_STARTUP: bool = False
+
+    # Optional Firebase Cloud Messaging for future mobile push notifications
+    FIREBASE_PROJECT_ID: str = ""
+    FIREBASE_CREDENTIALS_JSON: str = ""
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _normalize_env_whitespace(cls, value: Any, info: ValidationInfo) -> Any:
+        """Trim leading/trailing whitespace (and accidental matching outer quotes on URIs/keys) from env inputs."""
+        if not isinstance(value, str):
+            return value
+        cleaned = value.strip()
+        if (
+            info.field_name in {
+                "MONGODB_URI",
+                "MONGODB_DB_NAME",
+                "FRONTEND_URL",
+                "BACKEND_URL",
+                "GOOGLE_REDIRECT_URI",
+                "GMAIL_REDIRECT_URI",
+                "CORS_ORIGINS",
+                "SWACHHATA_API_BASE_URL",
+                "DIGIT_PGR_BASE_URL",
+                "NOMINATIM_URL",
+                "CHROMA_SERVER_HOST",
+            }
+            and len(cleaned) >= 2
+            and cleaned[0] == cleaned[-1]
+            and cleaned[0] in ('"', "'")
+        ):
+            cleaned = cleaned[1:-1].strip()
+        return cleaned
 
     @property
     def cors_origins_list(self) -> List[str]:
@@ -236,6 +273,52 @@ class Settings(BaseSettings):
     def validate_runtime_config(self) -> List[str]:
         """Return non-secret configuration warnings checked at startup."""
         warnings: List[str] = []
+
+        # Detect raw OS env vars that had leading/trailing whitespace (already stripped by validator)
+        trimmed_keys: List[str] = []
+        for field_name in type(self).model_fields:
+            raw_val = os.environ.get(field_name)
+            if isinstance(raw_val, str) and raw_val != raw_val.strip():
+                trimmed_keys.append(field_name)
+        if trimmed_keys:
+            warnings.append(
+                f"Environment variable(s) had leading/trailing whitespace and were trimmed: {', '.join(sorted(trimmed_keys))}."
+            )
+
+        # Detect unexpected internal whitespace / newlines inside single-token URLs, URIs, and credentials
+        no_internal_ws_fields = (
+            "MONGODB_URI",
+            "MONGODB_DB_NAME",
+            "FRONTEND_URL",
+            "BACKEND_URL",
+            "GOOGLE_REDIRECT_URI",
+            "GMAIL_REDIRECT_URI",
+            "GEMINI_API_KEY",
+            "GROQ_API_KEY",
+            "JWT_SECRET_KEY",
+            "CLOUDINARY_CLOUD_NAME",
+            "CLOUDINARY_API_KEY",
+            "CLOUDINARY_API_SECRET",
+            "GOOGLE_CLIENT_ID",
+            "GOOGLE_CLIENT_SECRET",
+            "GMAIL_CLIENT_ID",
+            "GMAIL_CLIENT_SECRET",
+            "GMAIL_TOKEN_ENCRYPTION_KEY",
+            "DEMO_RECIPIENT_EMAIL",
+        )
+        for field_name in no_internal_ws_fields:
+            val = getattr(self, field_name, "")
+            if isinstance(val, str) and val and any(ch.isspace() for ch in val):
+                warnings.append(f"{field_name} contains internal whitespace or newline characters.")
+
+        for origin in self.cors_origins_list:
+            if any(ch.isspace() for ch in origin):
+                warnings.append("CORS_ORIGINS contains an origin with internal whitespace.")
+                break
+
+        if self.GMAIL_MONITORING_ENABLED and not self.has_gmail_oauth_config:
+            warnings.append("GMAIL_MONITORING_ENABLED=true requires GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET.")
+
         if self.is_demo_mode and self.EMAIL_DISPATCH_ENABLED:
             if not self.demo_authority_email:
                 warnings.append("APP_MODE=demo with EMAIL_DISPATCH_ENABLED=true requires DEMO_RECIPIENT_EMAIL.")

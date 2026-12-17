@@ -3,12 +3,13 @@ import logging
 from pathlib import Path
 import re
 import threading
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 from app.core.config import Settings
 from app.database.models import RagSourceReference
-from app.rag.embeddings import get_embedding_function
-from app.rag.knowledge_base import ChromaKnowledgeBase, seed_knowledge_base
+
+if TYPE_CHECKING:
+    from app.rag.knowledge_base import ChromaKnowledgeBase
 
 
 logger = logging.getLogger(__name__)
@@ -37,7 +38,7 @@ class AuthorityRagRetriever:
     def __init__(
         self,
         settings: Settings,
-        knowledge_base: Optional[ChromaKnowledgeBase] = None,
+        knowledge_base: Optional["ChromaKnowledgeBase"] = None,
         auto_seed: bool = True,
     ) -> None:
         self._settings = settings
@@ -48,8 +49,11 @@ class AuthorityRagRetriever:
         self._query_cache: Dict[Tuple[str, str, int, int, int], RagRetrievalResult] = {}
         self._max_cache_entries = 128
 
-    def _get_kb(self) -> ChromaKnowledgeBase:
+    def _get_kb(self) -> "ChromaKnowledgeBase":
         with self._init_lock:
+            from app.rag.embeddings import get_embedding_function
+            from app.rag.knowledge_base import ChromaKnowledgeBase, seed_knowledge_base
+
             if self._kb is None:
                 embeddings = get_embedding_function(self._settings)
                 self._kb = ChromaKnowledgeBase(

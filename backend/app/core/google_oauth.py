@@ -4,8 +4,6 @@ import logging
 from typing import Optional, Tuple
 from urllib.parse import urlencode
 
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token as google_id_token
 import httpx
 
 from app.core.config import Settings
@@ -79,6 +77,9 @@ def verify_google_id_token(
     """Cryptographically verify a Google ID token (signature, iss, aud, exp, optional nonce)."""
     if not raw_id_token or not isinstance(raw_id_token, str):
         raise AuthenticationError("Google authentication response did not include an ID token.")
+    from google.auth.transport import requests as google_requests
+    from google.oauth2 import id_token as google_id_token
+
     try:
         claims = google_id_token.verify_oauth2_token(
             raw_id_token,

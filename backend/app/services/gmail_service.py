@@ -441,6 +441,7 @@ def build_gmail_authorization_url(
     user_id: str,
     login_hint: Optional[str] = None,
     next_path: Optional[str] = None,
+    client_platform: str = "web",
 ) -> Tuple[str, str]:
     """Build Google OAuth consent URL for per-user Gmail send + readonly authorization with PKCE & CSRF state."""
     if not settings.has_gmail_oauth_config:
@@ -449,12 +450,14 @@ def build_gmail_authorization_url(
         )
     verifier, challenge = generate_pkce_pair()
     safe_next = sanitize_next_path(next_path)
+    safe_platform = "mobile" if str(client_platform or "").strip().lower() == "mobile" else "web"
     state = create_oauth_state_token(
         settings=settings,
         provider="gmail",
         pkce_verifier=verifier,
         user_id=str(user_id),
         next_path=safe_next,
+        client_platform=safe_platform,
     )
     params = {
         "client_id": settings.GMAIL_CLIENT_ID.strip(),
@@ -559,6 +562,7 @@ def exchange_gmail_code(
     return {
         "user_id": user_id,
         "next_path": sanitize_next_path(state_claims.get("next")),
+        "client_platform": str(state_claims.get("platform") or "web"),
         "gmail_email": gmail_email,
         "google_account_id": google_account_id,
         "access_token": access_token,

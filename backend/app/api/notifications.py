@@ -1,12 +1,19 @@
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
 
+from app.core.config import Settings, get_settings
 from app.core.exceptions import NotFoundError
 from app.database.mongodb import MongoRepository
 from app.dependencies import get_current_user, get_repository
 
 router = APIRouter(prefix="/api/notifications", tags=["Notifications"])
+
+
+class DeviceTokenRequest(BaseModel):
+    fcm_token: str = Field(..., min_length=12, max_length=512)
+    platform: str = Field(default="android", pattern="^(android|ios|web)$")
 
 
 def _serialize_notifications(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -59,3 +66,33 @@ def mark_all_as_read(
     """Mark all notifications for the current citizen as read."""
     count = repo.mark_all_notifications_read(current_user["id"]) if hasattr(repo, "mark_all_notifications_read") else 0
     return {"marked_count": count}
+
+
+@router.post("/device-token")
+def register_push_device_token(
+    payload: DeviceTokenRequest,
+    current_user: dict = Depends(get_current_user),
+    repo: MongoRepository = Depends(get_repository),
+    settings: Settings = Depends(get_settings),
+):
+    """Register or refresh an FCM device push token for future Firebase Cloud Messaging delivery."""
+    result = (
+        repo.register_device_token(current_user["id"], payload.fcm_token.strip(), payload.platform)
+        if hasattr(repo, "register_device_token")
+        else {"registered": True, "platform": payload.platform}
+    )
+    return {
+        **result,
+        "fcm_configured": bool(getattr(settings, "FIREBASE_PROJECT_ID", "").strip()),
+    }
+
+
+@router.delete("/device-token")
+def unregister_push_device_token(
+    fcm_token: str = Query(..., min_length=12, max_length=512),
+    current_user: dict = Depends(get_current_user),
+    repo: MongoRepository = Depends(get_repository),
+):
+    """Remove a registered FCM push token (for logout or notification opt-out)."""
+    removed = repo.unregister_device_token(current_user["id"], fcm_token.strip()) if hasattr(repo, "unregister_device_token") else False
+    return {"unregistered": removed}

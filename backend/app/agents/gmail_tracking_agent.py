@@ -1,15 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parseaddr
+import gc
 import json
 import logging
 import re
 import threading
-from typing import Any, Dict, List, Literal, Optional, TypedDict
+from typing import Any, Dict, List, Literal, Optional, Tuple, TypedDict
 import uuid
 
-from groq import Groq
-from langgraph.graph import END, StateGraph
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
@@ -18,6 +17,23 @@ from app.database.models import ComplaintStatus
 from app.services.gmail_service import GmailService, ParsedGmailMessage, extract_latest_reply_text
 
 logger = logging.getLogger(__name__)
+
+_TRACKING_GROQ_LOCK = threading.Lock()
+_TRACKING_GROQ_CLIENTS: Dict[Tuple[str, float], Any] = {}
+
+
+def _get_tracking_groq_client(api_key: str, timeout_s: float) -> Any:
+    key = (api_key, round(float(timeout_s), 1))
+    with _TRACKING_GROQ_LOCK:
+        client = _TRACKING_GROQ_CLIENTS.get(key)
+        if client is None:
+            from groq import Groq
+
+            client = Groq(api_key=api_key, timeout=timeout_s)
+            if len(_TRACKING_GROQ_CLIENTS) >= 2:
+                _TRACKING_GROQ_CLIENTS.clear()
+            _TRACKING_GROQ_CLIENTS[key] = client
+        return client
 
 ALLOWED_EMAIL_TYPES = (
     "automatic_acknowledgement",
@@ -196,7 +212,7 @@ def analyze_email_with_groq(
         api_key = settings.GROQ_API_KEY.strip()
         if not api_key:
             raise ValueError("GROQ_API_KEY is not configured.")
-        groq_client = Groq(api_key=api_key, timeout=settings.HTTP_TIMEOUT_SECONDS)
+        groq_client = _get_tracking_groq_client(api_key, settings.HTTP_TIMEOUT_SECONDS)
 
     sanitized_body = _sanitize_untrusted_email_text(reply_text, max_len=2500)
     sanitized_subj = _sanitize_untrusted_email_text(subject, max_len=240)
@@ -340,9 +356,10 @@ def build_gmail_tracking_graph(
                 if ref and ref not in fallback_refs:
                     fallback_refs.append(ref)
 
+        max_threads = max(1, int(getattr(settings, "GMAIL_MAX_THREADS_PER_CYCLE", 25) or 25))
         seen_msg_ids: set[str] = set()
         try:
-            for tid in thread_ids:
+            for tid in thread_ids[:max_threads]:
                 for m in gm.get_thread(access_token, tid):
                     if m.gmail_message_id in seen_msg_ids:
                         continue
@@ -354,6 +371,8 @@ def build_gmail_tracking_graph(
                         continue
                     m.owner_user_id = uid
                     m.owner_gmail_email = owner_gmail
+                    if len(m.body_text) > 4096:
+                        m.body_text = m.body_text[:4096]
                     seen_msg_ids.add(m.gmail_message_id)
                     local_msgs.append(m)
 
@@ -372,6 +391,8 @@ def build_gmail_tracking_graph(
                         continue
                     m.owner_user_id = uid
                     m.owner_gmail_email = owner_gmail
+                    if len(m.body_text) > 4096:
+                        m.body_text = m.body_text[:4096]
                     seen_msg_ids.add(mid)
                     local_msgs.append(m)
 
@@ -406,7 +427,8 @@ def build_gmail_tracking_graph(
         if not hasattr(repo, "list_active_email_tracked_complaints"):
             return {**state, "messages_raw": [], "errors": errors}
 
-        active_complaints = repo.list_active_email_tracked_complaints(user_id=target_user_id)
+        max_fetch = max(1, int(getattr(settings, "GMAIL_MAX_THREADS_PER_CYCLE", 25) or 25))
+        active_complaints = repo.list_active_email_tracked_complaints(user_id=target_user_id, limit=max_fetch)
         if not active_complaints:
             # Avoid polling citizens who have zero active email-tracked complaints
             return {**state, "messages_raw": [], "errors": errors}
@@ -419,13 +441,13 @@ def build_gmail_tracking_graph(
 
         gm = gmail_service or GmailService(settings)
         fetched: List[ParsedGmailMessage] = []
-        if len(by_user) == 1:
-            uid, comps = next(iter(by_user.items()))
-            msgs, errs = _poll_citizen_threads(uid, comps, gm)
-            fetched.extend(msgs)
-            errors.extend(errs)
+        if len(by_user) == 1 or trigger == "periodic":
+            for uid, comps in by_user.items():
+                msgs, errs = _poll_citizen_threads(uid, comps, gm)
+                fetched.extend(msgs)
+                errors.extend(errs)
         else:
-            with ThreadPoolExecutor(max_workers=min(4, len(by_user))) as pool:
+            with ThreadPoolExecutor(max_workers=min(2, len(by_user))) as pool:
                 futures = [pool.submit(_poll_citizen_threads, uid, comps, gm) for uid, comps in by_user.items()]
                 for fut in as_completed(futures):
                     msgs, errs = fut.result()
@@ -811,6 +833,8 @@ def build_gmail_tracking_graph(
             "results": results,
         }
 
+    from langgraph.graph import END, StateGraph
+
     graph = StateGraph(TrackingAgentState)
     graph.add_node("fetch_messages", node_fetch_messages)
     graph.add_node("filter_relevant", node_filter_relevant)
@@ -830,6 +854,47 @@ def build_gmail_tracking_graph(
 _AGENT_RUN_LOCK = threading.Lock()
 
 
+def _has_active_periodic_tracking_work(
+    repo: Any,
+    settings: Settings,
+    target_user_id: Optional[str],
+) -> bool:
+    """Cheap pre-flight check to avoid compiling LangGraph or writing idle DB runs when nothing needs polling."""
+    if not hasattr(repo, "list_active_email_tracked_complaints"):
+        return False
+    max_fetch = max(1, int(getattr(settings, "GMAIL_MAX_THREADS_PER_CYCLE", 25) or 25))
+    active_complaints = repo.list_active_email_tracked_complaints(user_id=target_user_id, limit=max_fetch)
+    if not active_complaints:
+        return False
+    if not hasattr(repo, "get_gmail_connection"):
+        return True
+    now = datetime.now(timezone.utc)
+    seen_uids: set[str] = set()
+    for comp in active_complaints:
+        uid = str(comp.get("user_id") or "").strip()
+        if not uid or uid in seen_uids:
+            continue
+        seen_uids.add(uid)
+        conn = repo.get_gmail_connection(uid)
+        if not conn:
+            continue
+        if str(conn.get("connection_status") or "").lower() in {"disconnected", "revoked"}:
+            continue
+        backoff_until = conn.get("backoff_until")
+        if isinstance(backoff_until, str):
+            try:
+                backoff_until = datetime.fromisoformat(backoff_until.replace("Z", "+00:00"))
+            except ValueError:
+                backoff_until = None
+        if isinstance(backoff_until, datetime):
+            if backoff_until.tzinfo is None:
+                backoff_until = backoff_until.replace(tzinfo=timezone.utc)
+            if backoff_until > now:
+                continue
+        return True
+    return False
+
+
 def run_gmail_tracking_cycle(
     *,
     settings: Settings,
@@ -844,22 +909,40 @@ def run_gmail_tracking_cycle(
     if not _AGENT_RUN_LOCK.acquire(blocking=False):
         return {"status": "skipped_locked", "message": "Tracking agent run already in progress."}
 
-    run_id = f"RUN-{uuid.uuid4().hex[:10].upper()}"
-    started = datetime.now(timezone.utc)
-    if hasattr(repo, "record_agent_run"):
-        repo.record_agent_run(
-            {
-                "run_id": run_id,
-                "agent_name": "gmail_tracking_agent",
-                "trigger": trigger,
-                "target_user_id": target_user_id,
-                "status": "running",
-                "app_mode": "demo" if settings.is_demo_mode else "production",
-                "started_at": started,
-            }
-        )
-
+    fetched_any = False
     try:
+        if injected_messages is None and trigger == "periodic":
+            if not _has_active_periodic_tracking_work(repo, settings, target_user_id):
+                return {
+                    "status": "idle",
+                    "trigger": trigger,
+                    "fetched_count": 0,
+                    "relevant_count": 0,
+                    "messages_fetched": 0,
+                    "messages_relevant": 0,
+                    "updates_applied": 0,
+                    "queued_for_review": 0,
+                    "duplicates_skipped": 0,
+                    "errors": [],
+                    "results": [],
+                    "completed_at": datetime.now(timezone.utc).isoformat(),
+                }
+
+        run_id = f"RUN-{uuid.uuid4().hex[:10].upper()}"
+        started = datetime.now(timezone.utc)
+        if hasattr(repo, "record_agent_run"):
+            repo.record_agent_run(
+                {
+                    "run_id": run_id,
+                    "agent_name": "gmail_tracking_agent",
+                    "trigger": trigger,
+                    "target_user_id": target_user_id,
+                    "status": "running",
+                    "app_mode": "demo" if settings.is_demo_mode else "production",
+                    "started_at": started,
+                }
+            )
+
         compiled = build_gmail_tracking_graph(
             settings=settings,
             repo=repo,
@@ -870,13 +953,15 @@ def run_gmail_tracking_cycle(
             trigger=trigger,
         )
         final_state = compiled.invoke({"run_id": run_id, "errors": []})
+        raw_count = len(final_state.get("messages_raw") or [])
+        fetched_any = raw_count > 0
         summary = {
             "run_id": run_id,
             "status": "completed_with_warnings" if final_state.get("errors") else "completed",
             "trigger": trigger,
-            "fetched_count": len(final_state.get("messages_raw") or []),
+            "fetched_count": raw_count,
             "relevant_count": len(final_state.get("messages_relevant") or []),
-            "messages_fetched": len(final_state.get("messages_raw") or []),
+            "messages_fetched": raw_count,
             "messages_relevant": len(final_state.get("messages_relevant") or []),
             "updates_applied": int(final_state.get("updates_applied") or 0),
             "queued_for_review": int(final_state.get("queued_for_review") or 0),
@@ -900,17 +985,33 @@ def run_gmail_tracking_cycle(
             )
         return summary
     finally:
+        if fetched_any:
+            gc.collect()
         _AGENT_RUN_LOCK.release()
 
 
 class GmailBackgroundMonitor:
-    """Configurable periodic background polling thread with graceful stop & restart recovery."""
+    """Configurable periodic background polling thread with pooled HTTP reuse and graceful stop."""
 
     def __init__(self, settings: Settings, repo: Any) -> None:
         self._settings = settings
         self._repo = repo
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
+        self._http_client: Optional[Any] = None
+
+    def is_running(self) -> bool:
+        return bool(self._thread and self._thread.is_alive())
+
+    def _get_shared_gmail_service(self) -> GmailService:
+        if self._http_client is None:
+            import httpx
+
+            self._http_client = httpx.Client(
+                limits=httpx.Limits(max_connections=4, max_keepalive_connections=2),
+                timeout=min(self._settings.HTTP_TIMEOUT_SECONDS, 20.0),
+            )
+        return GmailService(self._settings, http_client=self._http_client)
 
     def start(self) -> bool:
         if not self._settings.GMAIL_MONITORING_ENABLED or not self._settings.has_gmail_config:
@@ -922,7 +1023,15 @@ class GmailBackgroundMonitor:
         def _loop() -> None:
             while not self._stop_event.wait(interval):
                 try:
-                    run_gmail_tracking_cycle(settings=self._settings, repo=self._repo, trigger="periodic")
+                    if not _has_active_periodic_tracking_work(self._repo, self._settings, None):
+                        continue
+                    gm = self._get_shared_gmail_service()
+                    run_gmail_tracking_cycle(
+                        settings=self._settings,
+                        repo=self._repo,
+                        gmail_service=gm,
+                        trigger="periodic",
+                    )
                 except Exception as exc:
                     logger.warning("Periodic Gmail polling iteration failed: %s", type(exc).__name__)
 
@@ -934,3 +1043,9 @@ class GmailBackgroundMonitor:
         self._stop_event.set()
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=2.0)
+        if self._http_client is not None:
+            try:
+                self._http_client.close()
+            except Exception:
+                pass
+            self._http_client = None

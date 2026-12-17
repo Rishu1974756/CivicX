@@ -135,6 +135,7 @@ def create_oauth_state_token(
     pkce_verifier: Optional[str] = None,
     user_id: Optional[str] = None,
     next_path: Optional[str] = None,
+    client_platform: Optional[str] = None,
 ) -> str:
     """Create a signed short-lived CSRF state JWT for OAuth flows with optional PKCE and user binding."""
     now = datetime.now(timezone.utc)
@@ -152,6 +153,8 @@ def create_oauth_state_token(
         payload["uid"] = str(user_id)
     if next_path:
         payload["next"] = str(next_path)[:120]
+    if client_platform in {"web", "mobile"}:
+        payload["platform"] = client_platform
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 

@@ -2,9 +2,7 @@ import hashlib
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 def compute_file_sha256(file_path: Path) -> str:
@@ -30,6 +28,9 @@ def load_and_split_document(
     """
     if not file_path.exists():
         raise FileNotFoundError(f"Knowledge document not found: {file_path}")
+
+    from langchain_community.document_loaders import PyPDFLoader, TextLoader
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     suffix = file_path.suffix.lower()
     if suffix == ".pdf":

@@ -4,9 +4,6 @@ import threading
 import time
 from typing import Any, Dict, Optional, Tuple
 
-from google import genai
-from google.genai import types
-
 from app.ai.taxonomy import CANONICAL_ISSUES, CANONICAL_SECTORS, get_taxonomy_for_prompt
 from app.core.config import Settings
 from app.core.exceptions import ConfigurationError, ExternalServiceError, ValidationError
@@ -32,6 +29,9 @@ def _get_cached_gemini_client(api_key: str, timeout_ms: int) -> Any:
     with _CLIENT_LOCK:
         client = _GEMINI_CLIENTS.get(key)
         if client is None:
+            from google import genai
+            from google.genai import types
+
             client = genai.Client(
                 api_key=api_key,
                 http_options=types.HttpOptions(timeout=timeout_ms),
@@ -132,6 +132,8 @@ def analyze_civic_issue(
             else max(settings.HTTP_TIMEOUT_SECONDS, 65.0)
         )
         gemini_client = _get_cached_gemini_client(api_key, int(timeout_sec * 1000))
+
+    from google.genai import types
 
     prompt = _build_vision_prompt(fast_mode=fast_mode)
     gen_config_kwargs: Dict[str, Any] = {

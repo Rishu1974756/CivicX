@@ -686,6 +686,38 @@ class InMemoryRepository:
             "complaints_deleted": len(c_keys),
         }
 
+    def get_user_preferences(self, user_id: str) -> Dict[str, Any]:
+        user = self.users.get(str(user_id)) or {}
+        defaults = {
+            "language": "en",
+            "push_enabled": True,
+            "email_updates_enabled": True,
+            "resolution_alerts_enabled": True,
+            "gmail_expiry_alerts_enabled": True,
+        }
+        return {**defaults, **(user.get("preferences") or {})}
+
+    def update_user_preferences(self, user_id: str, updates: Dict[str, Any]) -> Dict[str, Any]:
+        merged = {**self.get_user_preferences(user_id), **{k: v for k, v in updates.items() if v is not None}}
+        if str(user_id) in self.users:
+            self.users[str(user_id)]["preferences"] = merged
+        return merged
+
+    def register_device_token(self, user_id: str, fcm_token: str, platform: str = "android") -> Dict[str, Any]:
+        if str(user_id) in self.users:
+            tokens = [t for t in self.users[str(user_id)].get("device_tokens", []) if t.get("token") != fcm_token]
+            tokens.append({"token": fcm_token, "platform": platform})
+            self.users[str(user_id)]["device_tokens"] = tokens[-5:]
+        return {"registered": True, "platform": platform}
+
+    def unregister_device_token(self, user_id: str, fcm_token: str) -> bool:
+        if str(user_id) in self.users:
+            orig = self.users[str(user_id)].get("device_tokens", [])
+            filtered = [t for t in orig if t.get("token") != fcm_token]
+            self.users[str(user_id)]["device_tokens"] = filtered
+            return len(filtered) < len(orig)
+        return False
+
 
 def make_test_image_bytes(fmt: str = "JPEG", size: Tuple[int, int] = (64, 64)) -> bytes:
     buf = BytesIO()

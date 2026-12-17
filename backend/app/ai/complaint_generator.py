@@ -4,8 +4,6 @@ import logging
 import threading
 from typing import Any, Dict, List, Optional, Tuple
 
-from groq import Groq
-
 from app.core.config import Settings
 from app.core.exceptions import ConfigurationError, ExternalServiceError
 from app.database.models import LocationInfo, RagSourceReference
@@ -25,19 +23,21 @@ SUPPORTED_LANGUAGES: Dict[str, str] = {
 }
 
 _GROQ_CLIENT_LOCK = threading.Lock()
-_GROQ_CLIENTS: Dict[Tuple[str, float], Groq] = {}
+_GROQ_CLIENTS: Dict[Tuple[str, float], Any] = {}
 
 _DRAFT_CACHE_LOCK = threading.Lock()
 _DRAFT_CACHE: Dict[str, Dict[str, Any]] = {}
 _MAX_DRAFT_CACHE = 128
 
 
-def _get_cached_groq_client(api_key: str, timeout_s: float) -> Groq:
+def _get_cached_groq_client(api_key: str, timeout_s: float) -> Any:
     """Reuse Groq client and persistent TLS connection pool across requests."""
     key = (api_key, round(float(timeout_s), 1))
     with _GROQ_CLIENT_LOCK:
         client = _GROQ_CLIENTS.get(key)
         if client is None:
+            from groq import Groq
+
             client = Groq(api_key=api_key, timeout=timeout_s)
             if len(_GROQ_CLIENTS) >= 4:
                 _GROQ_CLIENTS.clear()
