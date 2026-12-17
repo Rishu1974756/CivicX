@@ -1,0 +1,40 @@
+{
+  "jurisdiction_type": "state",
+  "state_id": "IN-RJ",
+  "state_name": "Rajasthan",
+  "authority_name": "Rajasthan Sampark",
+  "platform_name": "Rajasthan Sampark",
+  "official_website": "https://sampark.rajasthan.gov.in/",
+  "official_api_docs": null,
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen portal login / OTP",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Roads & Potholes",
+    "Sanitation",
+    "Water Supply",
+    "Streetlights",
+    "Drainage"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "District/ULB",
+    "Description",
+    "Location/GPS"
+  ],
+  "image_requirements": "Supported on official portal where attachment step is available",
+  "gps_requirements": "Address/locality mandatory; GPS coordinates preserved in CivicX handoff summary",
+  "technical_contact": "State IT / Portal Helpdesk (https://sampark.rajasthan.gov.in/)",
+  "verification_source": "https://sampark.rajasthan.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "notes": "Official state grievance portal and helpline 181",
+  "darpg_reported_integration": "full_map_label",
+  "darpg_third_party_access": "unverified",
+  "darpg_enabled": false,
+  "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11",
+  "darpg_notes": "Map labels conflict with report aggregate counts; confirm with DARPG before relying on classification."
+}

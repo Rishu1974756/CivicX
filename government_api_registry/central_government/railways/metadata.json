@@ -1,0 +1,33 @@
+{
+  "jurisdiction_type": "central_government",
+  "country": "India",
+  "slug": "railways",
+  "authority_name": "Indian Railways (Ministry of Railways)",
+  "platform_name": "RailMadad",
+  "official_website": "https://railmadad.indianrailways.gov.in/",
+  "official_api_docs": "No public open third-party API for unauthenticated apps",
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen mobile OTP / RailMadad login / Helpline 139",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Station sanitation",
+    "Railway crossing/premises safety",
+    "Passenger infrastructure"
+  ],
+  "required_fields": [
+    "Station/Train details",
+    "Mobile OTP",
+    "Issue type",
+    "Description"
+  ],
+  "image_requirements": "Optional photo upload on RailMadad",
+  "gps_requirements": "Station code or GPS context",
+  "technical_contact": "RailMadad Helpline 139",
+  "verification_source": "https://railmadad.indianrailways.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "authorization_status": "portal_only"
+}

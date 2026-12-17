@@ -1,0 +1,21 @@
+{
+  "name": "CivicX",
+  "short_name": "CivicX",
+  "description": "Don't fill a complaint. Just show the problem. AI-powered citizen civic issue reporting.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

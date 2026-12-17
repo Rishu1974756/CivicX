@@ -1,0 +1,29 @@
+{
+  "jurisdiction_type": "shared_provider",
+  "country": "India",
+  "slug": "shared_platforms",
+  "authority_name": "API Setu, NeGD, UMANG & NIC ServicePlus",
+  "platform_name": "National Shared e-Governance API & Portal Infrastructure",
+  "official_website": "https://apisetu.gov.in/",
+  "official_api_docs": "https://apisetu.gov.in/ | https://web.umang.gov.in/ | https://serviceonline.gov.in/",
+  "openapi_or_postman": "Partner API specs available inside API Setu Partner Portal after registration",
+  "auth_requirements": "API Setu X-APISETU-APIKEY + X-APISETU-CLIENTID & department approval",
+  "sandbox_available": true,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Cross-state government services",
+    "Grievance forwarding (department-approved)"
+  ],
+  "required_fields": [
+    "Department-approved schema"
+  ],
+  "image_requirements": "Varies by state/department API",
+  "gps_requirements": "Varies by service",
+  "technical_contact": "NeGD / API Setu Onboarding Team",
+  "verification_source": "https://apisetu.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "documentation_available",
+  "authorization_status": "authorization_required"
+}

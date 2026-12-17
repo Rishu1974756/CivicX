@@ -1,0 +1,101 @@
+{
+  "authority_id": "digit_pgr",
+  "authority_name": "eGov DIGIT PGR (OpenAPI v2 Sandbox / Partner)",
+  "level": "state",
+  "states": ["ALL"],
+  "cities": ["ALL"],
+  "supported_sectors": [
+    "roads",
+    "water_supply",
+    "street_lighting",
+    "garbage",
+    "drainage_sewerage"
+  ],
+  "category_mappings": {
+    "road_pothole_damage": {
+      "category_id": "DamageRoad",
+      "category_name": "Damage Road / Pothole",
+      "sector": "roads"
+    },
+    "water_pipeline_leak": {
+      "category_id": "NoWaterSupply",
+      "category_name": "Water Supply / Pipeline Leak",
+      "sector": "water_supply"
+    },
+    "broken_streetlight": {
+      "category_id": "StreetLightNotWorking",
+      "category_name": "Street Light Not Working",
+      "sector": "street_lighting"
+    },
+    "garbage_dump": {
+      "category_id": "GarbageNeedsTobeCleared",
+      "category_name": "Garbage Needs To Be Cleared",
+      "sector": "garbage"
+    },
+    "open_manhole_or_drain": {
+      "category_id": "BlockOrOverflowingDrain",
+      "category_name": "Block Or Overflowing Drain",
+      "sector": "drainage_sewerage"
+    }
+  },
+  "sector_fallbacks": {
+    "roads": {
+      "category_id": "DamageRoad",
+      "category_name": "Road Maintenance",
+      "sector": "roads"
+    },
+    "water_supply": {
+      "category_id": "NoWaterSupply",
+      "category_name": "Water Supply Grievance",
+      "sector": "water_supply"
+    },
+    "street_lighting": {
+      "category_id": "StreetLightNotWorking",
+      "category_name": "Street Lighting Maintenance",
+      "sector": "street_lighting"
+    },
+    "garbage": {
+      "category_id": "GarbageNeedsTobeCleared",
+      "category_name": "Solid Waste & Sanitation",
+      "sector": "garbage"
+    },
+    "drainage_sewerage": {
+      "category_id": "BlockOrOverflowingDrain",
+      "category_name": "Drainage & Sewerage",
+      "sector": "drainage_sewerage"
+    }
+  },
+  "required_fields": [
+    "tenantId",
+    "serviceCode",
+    "description",
+    "address.locality.code",
+    "address.geoLocation",
+    "citizen.mobileNumber"
+  ],
+  "image_requirements": {
+    "required": false,
+    "requires_public_url": false,
+    "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+    "max_size_mb": 10.0
+  },
+  "gps_requirements": {
+    "required": true,
+    "requires_reverse_geocoded_address": true
+  },
+  "auth_requirements": {
+    "auth_type": "oauth_bearer_token",
+    "env_vars": [
+      "DIGIT_PGR_BASE_URL",
+      "DIGIT_PGR_TENANT_ID",
+      "DIGIT_PGR_AUTH_TOKEN"
+    ],
+    "notes": "Requires authorized DIGIT municipality deployment access token and tenantId (disabled by default until sandbox/production authorization)."
+  },
+  "submission_method": "official_api",
+  "supports_status_retrieval": true,
+  "official_documentation_ref": "https://docs.digit.org/platform/functional-modules/public-grievance-redressal-pgr",
+  "official_portal_url": "https://docs.digit.org/",
+  "priority": 10,
+  "description": "Standardized eGov DIGIT PGR v2 API adapter (/pgr-services/v2/request/_create & _search). Disabled until state/ULB sandbox or production authorization is provided."
+}

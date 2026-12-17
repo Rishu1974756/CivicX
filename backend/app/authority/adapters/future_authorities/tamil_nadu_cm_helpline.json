@@ -1,0 +1,32 @@
+{
+  "authority_id": "tamil_nadu_cm_helpline",
+  "authority_name": "Tamil Nadu CM Helpline (Mudhalvarin Mugavari)",
+  "level": "state",
+  "states": ["Tamil Nadu"],
+  "cities": ["ALL"],
+  "supported_sectors": ["roads", "water_supply", "street_lighting", "drainage_sewerage", "garbage", "public_toilets"],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "TN_ROAD_01", "category_name": "Road Damage / Pothole Repair", "sector": "roads" },
+    "water_pipeline_leak": { "category_id": "TN_WS_01", "category_name": "Drinking Water Pipeline Leak", "sector": "water_supply" },
+    "broken_streetlight": { "category_id": "TN_SL_01", "category_name": "Street Light Fault", "sector": "street_lighting" },
+    "garbage_dump": { "category_id": "TN_SWM_01", "category_name": "Solid Waste Clearance", "sector": "garbage" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "TN_ROAD_GEN", "category_name": "Road Maintenance Grievance", "sector": "roads" },
+    "water_supply": { "category_id": "TN_WS_GEN", "category_name": "Water Supply Grievance", "sector": "water_supply" },
+    "street_lighting": { "category_id": "TN_SL_GEN", "category_name": "Street Lighting Grievance", "sector": "street_lighting" },
+    "drainage_sewerage": { "category_id": "TN_DRAIN_GEN", "category_name": "Drainage & Sewerage Grievance", "sector": "drainage_sewerage" },
+    "garbage": { "category_id": "TN_SWM_GEN", "category_name": "Sanitation Grievance", "sector": "garbage" },
+    "public_toilets": { "category_id": "TN_TOILET_GEN", "category_name": "Public Toilet Grievance", "sector": "public_toilets" }
+  },
+  "required_fields": ["full_name", "mobile_number", "address", "formal_description"],
+  "image_requirements": { "required": false, "requires_public_url": false, "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"], "max_size_mb": 10.0 },
+  "gps_requirements": { "required": true, "requires_reverse_geocoded_address": true },
+  "auth_requirements": { "auth_type": "citizen_portal_login", "env_vars": [], "notes": "Submit on cmhelpline.tnega.org." },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "https://cmhelpline.tnega.org/",
+  "official_portal_url": "https://cmhelpline.tnega.org/",
+  "priority": 75,
+  "description": "Tamil Nadu state grievance portal covering municipal corporations and local bodies."
+}

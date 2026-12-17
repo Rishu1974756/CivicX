@@ -1,0 +1,40 @@
+{
+  "jurisdiction_type": "state",
+  "state_id": "IN-AP",
+  "state_name": "Andhra Pradesh",
+  "authority_name": "AP PGRS / AP CDMA Puraseva",
+  "platform_name": "AP PGRS / AP CDMA Puraseva",
+  "official_website": "https://cdma.ap.gov.in/",
+  "official_api_docs": null,
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen portal login / OTP",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Roads & Potholes",
+    "Sanitation",
+    "Water Supply",
+    "Streetlights",
+    "Drainage"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "District/ULB",
+    "Description",
+    "Location/GPS"
+  ],
+  "image_requirements": "Supported on official portal where attachment step is available",
+  "gps_requirements": "Address/locality mandatory; GPS coordinates preserved in CivicX handoff summary",
+  "technical_contact": "State IT / Portal Helpdesk (https://cdma.ap.gov.in/)",
+  "verification_source": "https://cdma.ap.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "notes": "Also covered via PGRS (pgrs.ap.gov.in) and municipal CDMA portals",
+  "darpg_reported_integration": "full_map_label",
+  "darpg_third_party_access": "unverified",
+  "darpg_enabled": false,
+  "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11",
+  "darpg_notes": "Map labels conflict with report aggregate counts; confirm with DARPG before relying on classification."
+}

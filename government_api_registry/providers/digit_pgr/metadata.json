@@ -1,0 +1,41 @@
+{
+  "jurisdiction_type": "shared_provider",
+  "country": "India",
+  "slug": "digit_pgr",
+  "authority_name": "eGov Foundation DIGIT PGR",
+  "platform_name": "DIGIT Public Grievance Redressal (OpenAPI v2)",
+  "official_website": "https://docs.digit.org/",
+  "official_api_docs": "https://digit-discuss.atlassian.net/wiki/spaces/EPE/pages/239403013/rainmaker-pgr",
+  "openapi_or_postman": "OpenAPI YAML: https://raw.githubusercontent.com/egovernments/egov-services/master/docs/rainmaker-pgr/contracts/Pgr-V.3.0.yml | Postman: https://www.getpostman.com/collections/fe735d32265b595074df",
+  "auth_requirements": "OAuth / authToken + tenantId issued by state/ULB DIGIT deployment",
+  "sandbox_available": true,
+  "production_auth_required": true,
+  "submission_endpoints": [
+    "POST /pgr-services/v2/request/_create"
+  ],
+  "status_endpoints": [
+    "POST /pgr-services/v2/request/_search"
+  ],
+  "supported_categories": [
+    "DamageRoad",
+    "NoWaterSupply",
+    "StreetLightNotWorking",
+    "GarbageNeedsTobeCleared",
+    "BlockOrOverflowingDrain"
+  ],
+  "required_fields": [
+    "tenantId",
+    "serviceCode",
+    "description",
+    "address.locality.code",
+    "address.geoLocation",
+    "citizen.mobileNumber"
+  ],
+  "image_requirements": "Optional filestore document IDs",
+  "gps_requirements": "address.geoLocation (latitude, longitude)",
+  "technical_contact": "eGov Foundation / State ULB IT cell",
+  "verification_source": "https://digit-discuss.atlassian.net/wiki/spaces/EPE/pages/239403013/rainmaker-pgr",
+  "verification_date": "2026-12-16",
+  "classification": "documentation_available",
+  "authorization_status": "authorization_required"
+}

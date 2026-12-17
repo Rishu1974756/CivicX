@@ -1,0 +1,37 @@
+{
+  "jurisdiction_type": "union_territory",
+  "state_id": "IN-DL",
+  "state_name": "Delhi",
+  "authority_name": "MCD 311 / Delhi PGMS (Public Grievance Monitoring System)",
+  "platform_name": "MCD 311 / Delhi PGMS (Public Grievance Monitoring System)",
+  "official_website": "https://pgms.delhi.gov.in/",
+  "official_api_docs": null,
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen portal login / CPGRAMS fallback",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Civic Infrastructure",
+    "Sanitation",
+    "Water Supply",
+    "Streetlights"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "Locality",
+    "Description"
+  ],
+  "image_requirements": "Optional portal upload",
+  "gps_requirements": "Address text mandatory",
+  "technical_contact": "UT Portal Helpdesk (https://pgms.delhi.gov.in/)",
+  "verification_source": "https://pgms.delhi.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "darpg_reported_integration": "full_map_label",
+  "darpg_third_party_access": "unverified",
+  "darpg_enabled": false,
+  "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11",
+  "darpg_notes": "Map labels conflict with report aggregate counts; confirm with DARPG before relying on classification."
+}

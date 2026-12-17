@@ -1,0 +1,34 @@
+{
+  "jurisdiction_type": "central_government",
+  "country": "India",
+  "slug": "highways",
+  "authority_name": "National Highways Authority of India (NHAI / MoRTH)",
+  "platform_name": "NHAI Portal / Rajmargyatra / Highway Helpline 1033",
+  "official_website": "https://nhai.gov.in/",
+  "official_api_docs": "No public third-party OpenAPI published",
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen app (Rajmargyatra) / Toll-free 1033 / CPGRAMS MoRTH",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "National Highway potholes",
+    "Highway drainage",
+    "Highway lighting",
+    "Road safety hazards"
+  ],
+  "required_fields": [
+    "NH route/location",
+    "GPS coordinates",
+    "Description",
+    "Photo evidence"
+  ],
+  "image_requirements": "Photo supported in Rajmargyatra app",
+  "gps_requirements": "GPS coordinates recommended for highway chainage lookup",
+  "technical_contact": "NHAI Helpline 1033 / nhai.gov.in",
+  "verification_source": "https://nhai.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "authorization_status": "portal_only"
+}

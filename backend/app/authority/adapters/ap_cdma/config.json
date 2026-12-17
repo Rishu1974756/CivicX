@@ -1,0 +1,68 @@
+{
+  "authority_id": "ap_cdma_puraseva",
+  "authority_name": "AP CDMA / Puraseva (Andhra Pradesh Municipalities)",
+  "level": "state",
+  "states": ["Andhra Pradesh"],
+  "cities": ["ALL"],
+  "supported_sectors": [
+    "roads",
+    "water_supply",
+    "street_lighting",
+    "electricity",
+    "drainage_sewerage",
+    "garbage",
+    "public_toilets",
+    "public_safety",
+    "environment"
+  ],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "AP_ENG_ROAD_01", "category_name": "Roads & Potholes Repair (Engineering Wing)", "sector": "roads" },
+    "construction_debris": { "category_id": "AP_ENG_DEBRIS_02", "category_name": "Debris & Road Obstruction Removal", "sector": "roads" },
+    "water_pipeline_leak": { "category_id": "AP_WS_LEAK_01", "category_name": "Drinking Water Pipeline Leakage", "sector": "water_supply" },
+    "broken_streetlight": { "category_id": "AP_ELEC_LIGHT_01", "category_name": "Street Light Non-Functional", "sector": "street_lighting" },
+    "exposed_electrical_hazard": { "category_id": "AP_ELEC_HAZ_02", "category_name": "Municipal Electrical Hazard", "sector": "electricity" },
+    "open_manhole_or_drain": { "category_id": "AP_SAN_DRAIN_01", "category_name": "Open Manhole / Storm Water Drain", "sector": "drainage_sewerage" },
+    "sewer_overflow": { "category_id": "AP_SAN_SEWER_02", "category_name": "Sewerage Overflow & Desilting", "sector": "drainage_sewerage" },
+    "garbage_dump": { "category_id": "AP_SAN_SWM_01", "category_name": "Solid Waste / Garbage Clearance", "sector": "garbage" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "AP_ENG_GEN", "category_name": "Municipal Engineering / Roads Grievance", "sector": "roads" },
+    "water_supply": { "category_id": "AP_WS_GEN", "category_name": "Municipal Water Supply Grievance", "sector": "water_supply" },
+    "street_lighting": { "category_id": "AP_ELEC_GEN", "category_name": "Municipal Street Lighting Grievance", "sector": "street_lighting" },
+    "electricity": { "category_id": "AP_ELEC_HAZ_GEN", "category_name": "Municipal Electrical Safety Grievance", "sector": "electricity" },
+    "drainage_sewerage": { "category_id": "AP_SAN_DRAIN_GEN", "category_name": "Public Health & Drainage Grievance", "sector": "drainage_sewerage" },
+    "garbage": { "category_id": "AP_SAN_GEN", "category_name": "Sanitation & Solid Waste Grievance", "sector": "garbage" },
+    "public_toilets": { "category_id": "AP_SAN_TOILET_GEN", "category_name": "Public Toilet Maintenance", "sector": "public_toilets" },
+    "public_safety": { "category_id": "AP_SAFETY_GEN", "category_name": "Civic Public Safety Hazard", "sector": "public_safety" },
+    "environment": { "category_id": "AP_ENV_GEN", "category_name": "Urban Environmental Hazard", "sector": "environment" }
+  },
+  "required_fields": [
+    "full_name",
+    "mobile_number",
+    "city",
+    "address",
+    "formal_description",
+    "gps_coordinates"
+  ],
+  "image_requirements": {
+    "required": false,
+    "requires_public_url": false,
+    "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+    "max_size_mb": 10.0
+  },
+  "gps_requirements": {
+    "required": true,
+    "requires_reverse_geocoded_address": true
+  },
+  "auth_requirements": {
+    "auth_type": "citizen_portal_login",
+    "env_vars": [],
+    "notes": "Citizen completes OTP/portal submission directly on the official AP CDMA Puraseva portal."
+  },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "AP CDMA Municipal Citizen Grievance Portal Guidelines",
+  "official_portal_url": "https://cdma.ap.gov.in/",
+  "priority": 75,
+  "description": "State-level municipal portal handoff for Andhra Pradesh urban local bodies covering roads, water supply, street lights, drainage, and civic engineering."
+}

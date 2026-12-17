@@ -1,0 +1,25 @@
+{
+  "authority_id": "nhai_highways",
+  "authority_name": "NHAI / MoRTH (National Highways Authority of India)",
+  "level": "national",
+  "states": ["ALL"],
+  "cities": ["ALL"],
+  "supported_sectors": ["roads"],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "NHAI_POTHOLE", "category_name": "National Highway Surface / Pothole Repair", "sector": "roads" },
+    "construction_debris": { "category_id": "NHAI_OBST", "category_name": "National Highway Debris / Obstruction", "sector": "roads" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "NHAI_GEN", "category_name": "National Highway Maintenance", "sector": "roads" }
+  },
+  "required_fields": ["latitude", "longitude", "address", "formal_description"],
+  "image_requirements": { "required": false, "requires_public_url": false, "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"], "max_size_mb": 10.0 },
+  "gps_requirements": { "required": true, "requires_reverse_geocoded_address": true },
+  "auth_requirements": { "auth_type": "citizen_portal_login", "env_vars": [], "notes": "Use Rajmargyatra app, toll-free 1033, or CPGRAMS MoRTH when road is a National Highway." },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "data/knowledge/nhai_highways_guide.md",
+  "official_portal_url": "https://nhai.gov.in/",
+  "priority": 20,
+  "description": "National Highways maintenance authority (NH routes only; municipal streets remain under local ULBs)."
+}

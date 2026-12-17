@@ -1,0 +1,40 @@
+{
+  "jurisdiction_type": "shared_provider",
+  "country": "India",
+  "slug": "upyog",
+  "authority_name": "NIUA UPYOG (National Urban Digital Mission)",
+  "platform_name": "UPYOG Municipal PGR Module",
+  "official_website": "https://upyog.niua.org/",
+  "official_api_docs": "https://upyog.niua.in/homepage/ | https://upyog.niua.org/",
+  "openapi_or_postman": "Available to participating ULB/State Urban Mission integrators",
+  "auth_requirements": "State Urban Mission / ULB tenant onboarding + OAuth authToken",
+  "sandbox_available": true,
+  "production_auth_required": true,
+  "submission_endpoints": [
+    "POST /pgr-services/v2/request/_create (ULB deployment dependent)"
+  ],
+  "status_endpoints": [
+    "POST /pgr-services/v2/request/_search (ULB deployment dependent)"
+  ],
+  "supported_categories": [
+    "Sanitation",
+    "Drainage",
+    "Streetlights",
+    "Water supply",
+    "Roads"
+  ],
+  "required_fields": [
+    "tenantId",
+    "serviceCode",
+    "description",
+    "locality",
+    "citizen.mobileNumber"
+  ],
+  "image_requirements": "Optional ULB filestore attachment",
+  "gps_requirements": "Supported via geoLocation",
+  "technical_contact": "NIUA NUDM / UPYOG Team",
+  "verification_source": "https://upyog.niua.in/homepage/",
+  "verification_date": "2026-12-16",
+  "classification": "government_to_government",
+  "authorization_status": "authorization_required"
+}

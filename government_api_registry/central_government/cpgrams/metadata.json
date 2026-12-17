@@ -1,0 +1,34 @@
+{
+  "jurisdiction_type": "central_government",
+  "country": "India",
+  "slug": "cpgrams",
+  "authority_name": "CPGRAMS (DARPG)",
+  "platform_name": "Centralized Public Grievance Redress and Monitoring System",
+  "official_website": "https://pgportal.gov.in/",
+  "official_api_docs": "https://directory.apisetu.gov.in/api-collection/pgportal",
+  "openapi_or_postman": "Not publicly downloadable without API Setu / DARPG onboarding",
+  "auth_requirements": "Citizen portal login (pgportal.gov.in) or DARPG / API Setu client authorization",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Central Ministries",
+    "State-forwarded public grievances",
+    "Civic infrastructure escalations"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "Ministry/Department",
+    "Grievance description",
+    "Location",
+    "Optional PDF/image attachment"
+  ],
+  "image_requirements": "Optional supporting document/photo attachment (<= 4 MB on portal)",
+  "gps_requirements": "Address/state/district required on portal; GPS included in text summary",
+  "technical_contact": "DARPG / NIC CPGRAMS Helpdesk via pgportal.gov.in",
+  "verification_source": "https://directory.apisetu.gov.in/api-collection/pgportal | https://pgportal.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "government_to_government",
+  "authorization_status": "portal_only"
+}

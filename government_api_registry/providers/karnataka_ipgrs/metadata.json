@@ -1,0 +1,19 @@
+{
+  "jurisdiction_type": "shared_provider",
+  "country": "India",
+  "slug": "karnataka_ipgrs",
+  "authority_name": "Karnataka Janaspandana / iPGRS",
+  "platform_name": "Karnataka Integrated Public Grievance Redressal System",
+  "official_website": "https://ipgrs.karnataka.gov.in/",
+  "official_api_docs": "https://negd.gov.in/isl/Directory/statedata/407",
+  "openapi_or_postman": null,
+  "auth_requirements": "Requires state citizen portal or authorized G2G onboarding",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "classification": "portal_only",
+  "authorization_status": "unverified",
+  "verification_source": "https://negd.gov.in/isl/Directory/statedata/407 | https://ipgrs.karnataka.gov.in/",
+  "verification_date": "2026-12-16"
+}

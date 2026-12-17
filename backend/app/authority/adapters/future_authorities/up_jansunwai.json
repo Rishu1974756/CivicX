@@ -1,0 +1,29 @@
+{
+  "authority_id": "up_jansunwai",
+  "authority_name": "Uttar Pradesh Jansunwai (IGRS)",
+  "level": "state",
+  "states": ["Uttar Pradesh"],
+  "cities": ["ALL"],
+  "supported_sectors": ["roads", "water_supply", "street_lighting", "drainage_sewerage", "garbage", "public_toilets"],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "UP_ROAD_01", "category_name": "Road & Pothole Maintenance", "sector": "roads" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "UP_ROAD_GEN", "category_name": "Road Maintenance", "sector": "roads" },
+    "water_supply": { "category_id": "UP_WS_GEN", "category_name": "Water Supply Grievance", "sector": "water_supply" },
+    "street_lighting": { "category_id": "UP_SL_GEN", "category_name": "Street Light Maintenance", "sector": "street_lighting" },
+    "drainage_sewerage": { "category_id": "UP_DRAIN_GEN", "category_name": "Drainage Grievance", "sector": "drainage_sewerage" },
+    "garbage": { "category_id": "UP_SWM_GEN", "category_name": "Sanitation Grievance", "sector": "garbage" },
+    "public_toilets": { "category_id": "UP_TOILET_GEN", "category_name": "Public Toilet Maintenance", "sector": "public_toilets" }
+  },
+  "required_fields": ["full_name", "mobile_number", "address", "formal_description"],
+  "image_requirements": { "required": false, "requires_public_url": false, "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"], "max_size_mb": 10.0 },
+  "gps_requirements": { "required": true, "requires_reverse_geocoded_address": true },
+  "auth_requirements": { "auth_type": "citizen_portal_login", "env_vars": [], "notes": "Submit on jansunwai.up.nic.in." },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "https://jansunwai.up.nic.in/",
+  "official_portal_url": "https://jansunwai.up.nic.in/",
+  "priority": 75,
+  "description": "Uttar Pradesh Integrated Grievance Redressal System (Jansunwai)."
+}

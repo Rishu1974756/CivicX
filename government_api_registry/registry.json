@@ -1,0 +1,476 @@
+{
+  "registry_version": "2.0.0",
+  "verified_date": "2026-12-16",
+  "summary": {
+    "central_departments": 5,
+    "shared_providers": 3,
+    "states": 28,
+    "union_territories": 8,
+    "verified_municipalities": 15,
+    "darpg_map_breakdown": {
+      "full_map_label": 19,
+      "forward_map_label": 2,
+      "cpgrams_map_label": 15,
+      "headline_reported": "16 full / 2 forward / 18 portal",
+      "note": "Map labels conflict with DARPG report aggregate counts; provisional pending DARPG confirmation."
+    }
+  },
+  "entries": [
+    {
+      "scope": "central_government",
+      "id": "swachhata",
+      "name": "Swachhata MoHUA (Swachh Bharat Mission - Urban)",
+      "classification": "documentation_available",
+      "website": "https://swachh.city/",
+      "official_pdf": "https://www.swachh.city/assets/files/Integrate_With_Swachhata_App_V2.2.pdf"
+    },
+    {
+      "scope": "central_government",
+      "id": "cpgrams",
+      "name": "CPGRAMS (DARPG)",
+      "classification": "government_to_government",
+      "website": "https://pgportal.gov.in/",
+      "api_setu_listing": "https://directory.apisetu.gov.in/api-collection/pgportal"
+    },
+    {
+      "scope": "central_government",
+      "id": "dpg",
+      "name": "Directorate of Public Grievances (DPG)",
+      "classification": "portal_only",
+      "website": "https://dpg.gov.in/"
+    },
+    {
+      "scope": "central_government",
+      "id": "highways",
+      "name": "National Highways Authority of India (NHAI / MoRTH)",
+      "classification": "portal_only",
+      "website": "https://nhai.gov.in/"
+    },
+    {
+      "scope": "central_government",
+      "id": "railways",
+      "name": "Indian Railways (Ministry of Railways)",
+      "classification": "portal_only",
+      "website": "https://railmadad.indianrailways.gov.in/"
+    },
+    {
+      "scope": "provider",
+      "id": "digit_pgr",
+      "name": "eGov Foundation DIGIT PGR",
+      "classification": "documentation_available",
+      "website": "https://docs.digit.org/",
+      "openapi_spec": "https://raw.githubusercontent.com/egovernments/egov-services/master/docs/rainmaker-pgr/contracts/Pgr-V.3.0.yml",
+      "postman_collection": "https://www.getpostman.com/collections/fe735d32265b595074df"
+    },
+    {
+      "scope": "provider",
+      "id": "upyog",
+      "name": "NIUA UPYOG (National Urban Digital Mission)",
+      "classification": "government_to_government",
+      "website": "https://upyog.niua.in/homepage/"
+    },
+    {
+      "scope": "provider",
+      "id": "shared_platforms",
+      "name": "API Setu, NeGD, UMANG & NIC ServicePlus",
+      "classification": "documentation_available",
+      "website": "https://apisetu.gov.in/"
+    },
+    {
+      "scope": "state",
+      "id": "IN-AP",
+      "slug": "andhra_pradesh",
+      "name": "Andhra Pradesh",
+      "platform": "AP PGRS / AP CDMA Puraseva",
+      "classification": "portal_only",
+      "website": "https://cdma.ap.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-AR",
+      "slug": "arunachal_pradesh",
+      "name": "Arunachal Pradesh",
+      "platform": "Arunachal Pradesh State Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://arunachalpradesh.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-AS",
+      "slug": "assam",
+      "name": "Assam",
+      "platform": "Assam CM Grievance / Sewa Setu",
+      "classification": "portal_only",
+      "website": "https://assam.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-BR",
+      "slug": "bihar",
+      "name": "Bihar",
+      "platform": "Bihar Lok Shikayat (Right to Public Grievance Redressal)",
+      "classification": "portal_only",
+      "website": "https://lokshikayat.bihar.gov.in/",
+      "darpg_reported_integration": "forward_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-CT",
+      "slug": "chhattisgarh",
+      "name": "Chhattisgarh",
+      "platform": "Chhattisgarh Janshikayat / Mor Sangwari",
+      "classification": "portal_only",
+      "website": "https://cgstate.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-GA",
+      "slug": "goa",
+      "name": "Goa",
+      "platform": "Goa Online / Public Grievance Portal",
+      "classification": "portal_only",
+      "website": "https://goaonline.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-GJ",
+      "slug": "gujarat",
+      "name": "Gujarat",
+      "platform": "SWAGAT (State Wide Attention on Grievances by Application of Technology)",
+      "classification": "portal_only",
+      "website": "https://swagat.gujarat.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-HR",
+      "slug": "haryana",
+      "name": "Haryana",
+      "platform": "Haryana CM Window / Jan Samvad",
+      "classification": "portal_only",
+      "website": "https://haryana.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-HP",
+      "slug": "himachal_pradesh",
+      "name": "Himachal Pradesh",
+      "platform": "Mukhyamantri Seva Sankalp (1100)",
+      "classification": "portal_only",
+      "website": "https://cmsankalp.hp.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-JH",
+      "slug": "jharkhand",
+      "name": "Jharkhand",
+      "platform": "Jharkhand Mukhyamantri Jan Samvad",
+      "classification": "portal_only",
+      "website": "https://www.jharkhand.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-KA",
+      "slug": "karnataka",
+      "name": "Karnataka",
+      "platform": "Karnataka Janaspandana / iPGRS & BBMP Sahaaya 2.0",
+      "classification": "portal_only",
+      "website": "https://ipgrs.karnataka.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-KL",
+      "slug": "kerala",
+      "name": "Kerala",
+      "platform": "Kerala CM Grievance Portal / K-SMART",
+      "classification": "portal_only",
+      "website": "https://ksmart.lsgkerala.gov.in/",
+      "darpg_reported_integration": "forward_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-MP",
+      "slug": "madhya_pradesh",
+      "name": "Madhya Pradesh",
+      "platform": "MP CM Helpline 181",
+      "classification": "portal_only",
+      "website": "https://cmhelpline.mp.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-MH",
+      "slug": "maharashtra",
+      "name": "Maharashtra",
+      "platform": "Aaple Sarkar Grievance Redressal",
+      "classification": "portal_only",
+      "website": "https://grievances.maharashtra.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-MN",
+      "slug": "manipur",
+      "name": "Manipur",
+      "platform": "Manipur State Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://manipur.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-ML",
+      "slug": "meghalaya",
+      "name": "Meghalaya",
+      "platform": "Meghalaya CM Grievance / State Portal",
+      "classification": "portal_only",
+      "website": "https://meghalaya.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-MZ",
+      "slug": "mizoram",
+      "name": "Mizoram",
+      "platform": "Mizoram State Portal / MIPUI AW",
+      "classification": "portal_only",
+      "website": "https://mizoram.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-NL",
+      "slug": "nagaland",
+      "name": "Nagaland",
+      "platform": "Nagaland State Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://nagaland.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-OR",
+      "slug": "odisha",
+      "name": "Odisha",
+      "platform": "Odisha Jana Sunani",
+      "classification": "portal_only",
+      "website": "https://janasunani.odisha.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-PB",
+      "slug": "punjab",
+      "name": "Punjab",
+      "platform": "Punjab PGR / mSeva (DIGIT PGR stack)",
+      "classification": "documentation_available",
+      "website": "https://mseva.lgpunjab.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-RJ",
+      "slug": "rajasthan",
+      "name": "Rajasthan",
+      "platform": "Rajasthan Sampark",
+      "classification": "portal_only",
+      "website": "https://sampark.rajasthan.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-SK",
+      "slug": "sikkim",
+      "name": "Sikkim",
+      "platform": "Sikkim State Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://sikkim.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-TN",
+      "slug": "tamil_nadu",
+      "name": "Tamil Nadu",
+      "platform": "Tamil Nadu CM Helpline / Mudhalvarin Mugavari",
+      "classification": "portal_only",
+      "website": "https://cmhelpline.tnega.org/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-TG",
+      "slug": "telangana",
+      "name": "Telangana",
+      "platform": "Telangana Prajavani & GHMC MyGHMC",
+      "classification": "portal_only",
+      "website": "https://www.telangana.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-TR",
+      "slug": "tripura",
+      "name": "Tripura",
+      "platform": "Tripura State Portal / Amar Sarkar",
+      "classification": "portal_only",
+      "website": "https://tripura.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-UP",
+      "slug": "uttar_pradesh",
+      "name": "Uttar Pradesh",
+      "platform": "UP Jansunwai (IGRS)",
+      "classification": "portal_only",
+      "website": "https://jansunwai.up.nic.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-UT",
+      "slug": "uttarakhand",
+      "name": "Uttarakhand",
+      "platform": "Uttarakhand CM Helpline 1905",
+      "classification": "portal_only",
+      "website": "https://cmhelpline.uk.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "state",
+      "id": "IN-WB",
+      "slug": "west_bengal",
+      "name": "West Bengal",
+      "platform": "West Bengal Banglar Sahayata / Municipal Portals",
+      "classification": "portal_only",
+      "website": "https://wb.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-AN",
+      "slug": "andaman_nicobar",
+      "name": "Andaman and Nicobar Islands",
+      "platform": "A&N Administration Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://www.andaman.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-CH",
+      "slug": "chandigarh",
+      "name": "Chandigarh",
+      "platform": "Chandigarh Smart City / MC Citizen Portal",
+      "classification": "portal_only",
+      "website": "https://mcchandigarh.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-DH",
+      "slug": "dadra_nagar_haveli_daman_diu",
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "platform": "DNH & DD Citizen Portal",
+      "classification": "portal_only",
+      "website": "https://ddd.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-DL",
+      "slug": "delhi",
+      "name": "Delhi",
+      "platform": "MCD 311 / Delhi PGMS (Public Grievance Monitoring System)",
+      "classification": "portal_only",
+      "website": "https://pgms.delhi.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-JK",
+      "slug": "jammu_kashmir",
+      "name": "Jammu and Kashmir",
+      "platform": "J&K JKIGRAMS (Integrated Grievance Redress & Monitoring System)",
+      "classification": "portal_only",
+      "website": "https://jkigrams.gov.in/",
+      "darpg_reported_integration": "full_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-LA",
+      "slug": "ladakh",
+      "name": "Ladakh",
+      "platform": "UT Ladakh Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://ladakh.nic.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-LD",
+      "slug": "lakshadweep",
+      "name": "Lakshadweep",
+      "platform": "UT Lakshadweep Portal / CPGRAMS",
+      "classification": "portal_only",
+      "website": "https://lakshadweep.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    },
+    {
+      "scope": "union_territory",
+      "id": "IN-PY",
+      "slug": "puducherry",
+      "name": "Puducherry",
+      "platform": "Puducherry Citizen Grievance Portal",
+      "classification": "portal_only",
+      "website": "https://py.gov.in/",
+      "darpg_reported_integration": "cpgrams_map_label",
+      "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11"
+    }
+  ]
+}

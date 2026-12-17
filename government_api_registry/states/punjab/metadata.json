@@ -1,0 +1,40 @@
+{
+  "jurisdiction_type": "state",
+  "state_id": "IN-PB",
+  "state_name": "Punjab",
+  "authority_name": "Punjab PGR / mSeva (DIGIT PGR stack)",
+  "platform_name": "Punjab PGR / mSeva (DIGIT PGR stack)",
+  "official_website": "https://mseva.lgpunjab.gov.in/",
+  "official_api_docs": "https://docs.digit.org/",
+  "openapi_or_postman": null,
+  "auth_requirements": "ULB tenant OAuth2 token required",
+  "sandbox_available": true,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Roads & Potholes",
+    "Sanitation",
+    "Water Supply",
+    "Streetlights",
+    "Drainage"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "District/ULB",
+    "Description",
+    "Location/GPS"
+  ],
+  "image_requirements": "Supported on official portal where attachment step is available",
+  "gps_requirements": "Address/locality mandatory; GPS coordinates preserved in CivicX handoff summary",
+  "technical_contact": "State IT / Portal Helpdesk (https://mseva.lgpunjab.gov.in/)",
+  "verification_source": "https://mseva.lgpunjab.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "documentation_available",
+  "notes": "Uses DIGIT PGR architecture; third-party access requires Punjab ULB authorization",
+  "darpg_reported_integration": "full_map_label",
+  "darpg_third_party_access": "unverified",
+  "darpg_enabled": false,
+  "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11",
+  "darpg_notes": "Map labels conflict with report aggregate counts; confirm with DARPG before relying on classification."
+}

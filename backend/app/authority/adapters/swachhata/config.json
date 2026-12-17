@@ -1,0 +1,72 @@
+{
+  "authority_id": "swachhata_mohua",
+  "authority_name": "Swachhata (MoHUA)",
+  "level": "national",
+  "states": ["ALL"],
+  "cities": ["ALL"],
+  "supported_sectors": [
+    "garbage",
+    "drainage_sewerage",
+    "public_toilets",
+    "public_safety",
+    "environment",
+    "roads"
+  ],
+  "category_mappings": {
+    "dead_animals": { "category_id": "1", "category_name": "Removal of Dead Animals", "sector": "garbage" },
+    "dustbins_not_cleaned": { "category_id": "2", "category_name": "Dustbins Not Cleaned", "sector": "garbage" },
+    "garbage_dump": { "category_id": "3", "category_name": "Garbage Dump", "sector": "garbage" },
+    "garbage_vehicle_not_arrived": { "category_id": "4", "category_name": "Garbage Vehicle Not Arrived", "sector": "garbage" },
+    "sweeping_not_done": { "category_id": "5", "category_name": "Sweeping Not Done", "sector": "garbage" },
+    "public_toilet_no_electricity": { "category_id": "6", "category_name": "No Electricity in Public Toilet", "sector": "public_toilets" },
+    "public_toilet_no_water": { "category_id": "7", "category_name": "No Water Supply in Public Toilet", "sector": "public_toilets" },
+    "public_toilet_blockage": { "category_id": "8", "category_name": "Blockage in Public Toilet", "sector": "public_toilets" },
+    "public_toilet_unclean": { "category_id": "9", "category_name": "Uncleaning Public Toilet", "sector": "public_toilets" },
+    "open_manhole_or_drain": { "category_id": "10", "category_name": "Open Manholes or Drains", "sector": "drainage_sewerage" },
+    "sewer_overflow": { "category_id": "11", "category_name": "Overflow of Sewerage or Storm Water", "sector": "drainage_sewerage" },
+    "stagnant_water": { "category_id": "12", "category_name": "Stagnant Water on Road/Open Area", "sector": "drainage_sewerage" },
+    "fecal_waste_disposal": { "category_id": "13", "category_name": "Improper Disposal of Fecal Waste/Septage", "sector": "drainage_sewerage" },
+    "construction_debris": { "category_id": "14", "category_name": "Removal of Debris/Construction Material", "sector": "roads" },
+    "burning_garbage": { "category_id": "15", "category_name": "Burning of Garbage in Open Space", "sector": "environment" },
+    "open_defecation": { "category_id": "16", "category_name": "Open Defecation", "sector": "public_toilets" },
+    "septic_tank_overflow": { "category_id": "26", "category_name": "Overflow of Septic Tanks", "sector": "drainage_sewerage" },
+    "yellow_spot_urination": { "category_id": "27", "category_name": "Yellow Spot (Public Urination Spot)", "sector": "public_toilets" },
+    "cleanliness_target_unit": { "category_id": "28", "category_name": "Cleanliness Target Unit (Dirty Spot)", "sector": "garbage" },
+    "unsafe_manhole_entry": { "category_id": "29", "category_name": "Unsafe Manhole Entry", "sector": "public_safety" }
+  },
+  "sector_fallbacks": {},
+  "required_fields": [
+    "vendor_name",
+    "access_key",
+    "mobileNumber",
+    "categoryId",
+    "complaintLatitude",
+    "complaintLongitude",
+    "complaintLocation",
+    "complaintLandmark",
+    "fullName",
+    "deviceOs",
+    "file"
+  ],
+  "image_requirements": {
+    "required": true,
+    "requires_public_url": true,
+    "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+    "max_size_mb": 10.0
+  },
+  "gps_requirements": {
+    "required": true,
+    "requires_reverse_geocoded_address": true
+  },
+  "auth_requirements": {
+    "auth_type": "partner_vendor_key",
+    "env_vars": ["SWACHHATA_VENDOR_NAME", "SWACHHATA_ACCESS_KEY"],
+    "notes": "Requires MoHUA Swachhata partner vendor_name and access_key with IP whitelisting."
+  },
+  "submission_method": "official_api",
+  "supports_status_retrieval": true,
+  "official_documentation_ref": "data/knowledge/Integrate_With_Swachhata_App_V2.2.pdf",
+  "official_portal_url": "https://swachh.city/",
+  "priority": 90,
+  "description": "National Swachh Bharat Mission (Urban) grievance integration supporting 20 sanitation, drainage, solid waste, and public toilet categories."
+}

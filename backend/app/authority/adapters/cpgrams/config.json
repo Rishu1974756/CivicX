@@ -1,0 +1,63 @@
+{
+  "authority_id": "cpgrams_national",
+  "authority_name": "CPGRAMS (Centralized Public Grievance Redress)",
+  "level": "national",
+  "states": ["ALL"],
+  "cities": ["ALL"],
+  "supported_sectors": [
+    "roads",
+    "water_supply",
+    "electricity",
+    "street_lighting",
+    "drainage_sewerage",
+    "garbage",
+    "public_toilets",
+    "public_safety",
+    "environment"
+  ],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "CPGRAMS_URB_ROADS", "category_name": "Urban Roads & Infrastructure Maintenance", "sector": "roads" },
+    "water_pipeline_leak": { "category_id": "CPGRAMS_URB_WATER", "category_name": "Municipal Water Supply & Leakage", "sector": "water_supply" },
+    "exposed_electrical_hazard": { "category_id": "CPGRAMS_PWR_SAFETY", "category_name": "Public Electrical Distribution Safety", "sector": "electricity" },
+    "broken_streetlight": { "category_id": "CPGRAMS_URB_LIGHT", "category_name": "Civic Street Lighting Maintenance", "sector": "street_lighting" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "CPGRAMS_URB_ROADS", "category_name": "Public Roads & Civic Infrastructure", "sector": "roads" },
+    "water_supply": { "category_id": "CPGRAMS_URB_WATER", "category_name": "Drinking Water Supply Grievance", "sector": "water_supply" },
+    "electricity": { "category_id": "CPGRAMS_PWR_GEN", "category_name": "Electricity & Distribution Grievance", "sector": "electricity" },
+    "street_lighting": { "category_id": "CPGRAMS_URB_LIGHT", "category_name": "Public Street Lighting Grievance", "sector": "street_lighting" },
+    "drainage_sewerage": { "category_id": "CPGRAMS_URB_DRAIN", "category_name": "Urban Drainage & Sewerage", "sector": "drainage_sewerage" },
+    "garbage": { "category_id": "CPGRAMS_URB_SWM", "category_name": "Urban Solid Waste Management", "sector": "garbage" },
+    "public_toilets": { "category_id": "CPGRAMS_URB_SAN", "category_name": "Public Sanitation Facilities", "sector": "public_toilets" },
+    "public_safety": { "category_id": "CPGRAMS_PUB_SAFETY", "category_name": "Public Infrastructure Safety", "sector": "public_safety" },
+    "environment": { "category_id": "CPGRAMS_ENV_POLL", "category_name": "Environmental & Waste Burning Hazard", "sector": "environment" }
+  },
+  "required_fields": [
+    "full_name",
+    "email",
+    "mobile_number",
+    "address",
+    "formal_description"
+  ],
+  "image_requirements": {
+    "required": false,
+    "requires_public_url": false,
+    "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+    "max_size_mb": 4.0
+  },
+  "gps_requirements": {
+    "required": true,
+    "requires_reverse_geocoded_address": true
+  },
+  "auth_requirements": {
+    "auth_type": "citizen_portal_login",
+    "env_vars": [],
+    "notes": "Requires citizen login on pgportal.gov.in; prepares formatted grievance text and evidence for handoff."
+  },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "DARPG CPGRAMS Citizen Portal Guidelines",
+  "official_portal_url": "https://pgportal.gov.in/",
+  "priority": 40,
+  "description": "National portal-handoff fallback covering all states and civic grievance sectors when a direct municipal API is unavailable."
+}

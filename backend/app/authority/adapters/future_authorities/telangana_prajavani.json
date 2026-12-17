@@ -1,0 +1,32 @@
+{
+  "authority_id": "telangana_prajavani",
+  "authority_name": "Telangana Prajavani / Municipal Grievance Portal",
+  "level": "state",
+  "states": ["Telangana"],
+  "cities": ["ALL"],
+  "supported_sectors": ["roads", "water_supply", "street_lighting", "drainage_sewerage", "garbage", "public_toilets"],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "TG_ROAD_01", "category_name": "Municipal Road Repair / Potholes", "sector": "roads" },
+    "water_pipeline_leak": { "category_id": "TG_WS_01", "category_name": "Water Pipeline Leakage", "sector": "water_supply" },
+    "broken_streetlight": { "category_id": "TG_SL_01", "category_name": "Street Light Non-Functional", "sector": "street_lighting" },
+    "garbage_dump": { "category_id": "TG_SWM_01", "category_name": "Garbage & Sanitation Clearance", "sector": "garbage" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "TG_ROAD_GEN", "category_name": "Roads Grievance", "sector": "roads" },
+    "water_supply": { "category_id": "TG_WS_GEN", "category_name": "Water Supply Grievance", "sector": "water_supply" },
+    "street_lighting": { "category_id": "TG_SL_GEN", "category_name": "Street Lighting Grievance", "sector": "street_lighting" },
+    "drainage_sewerage": { "category_id": "TG_DRAIN_GEN", "category_name": "Drainage Grievance", "sector": "drainage_sewerage" },
+    "garbage": { "category_id": "TG_SWM_GEN", "category_name": "Sanitation Grievance", "sector": "garbage" },
+    "public_toilets": { "category_id": "TG_TOILET_GEN", "category_name": "Public Toilet Maintenance", "sector": "public_toilets" }
+  },
+  "required_fields": ["full_name", "mobile_number", "address", "formal_description"],
+  "image_requirements": { "required": false, "requires_public_url": false, "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"], "max_size_mb": 10.0 },
+  "gps_requirements": { "required": true, "requires_reverse_geocoded_address": true },
+  "auth_requirements": { "auth_type": "citizen_portal_login", "env_vars": [], "notes": "Official Telangana Prajavani / municipal grievance handoff." },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "https://www.telangana.gov.in/",
+  "official_portal_url": "https://www.telangana.gov.in/",
+  "priority": 75,
+  "description": "State-level civic grievance handoff for Telangana urban and district local bodies."
+}

@@ -1,0 +1,126 @@
+{
+  "jurisdiction_type": "municipalities",
+  "verification_date": "2026-12-16",
+  "local_bodies": [
+    {
+      "id": "ap_vijayawada_mc",
+      "name": "Vijayawada Municipal Corporation (VMC)",
+      "state_id": "IN-AP",
+      "platform": "AP CDMA Puraseva",
+      "portal": "https://cdma.ap.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "ap_gvmc",
+      "name": "Greater Visakhapatnam Municipal Corporation (GVMC)",
+      "state_id": "IN-AP",
+      "platform": "AP CDMA Puraseva / GVMC",
+      "portal": "https://cdma.ap.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "ap_guntur_mc",
+      "name": "Guntur Municipal Corporation",
+      "state_id": "IN-AP",
+      "platform": "AP CDMA Puraseva",
+      "portal": "https://cdma.ap.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "ap_tirupati_mc",
+      "name": "Tirupati Municipal Corporation",
+      "state_id": "IN-AP",
+      "platform": "AP CDMA Puraseva",
+      "portal": "https://cdma.ap.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "ka_bbmp",
+      "name": "Bruhat Bengaluru Mahanagara Palike (BBMP)",
+      "state_id": "IN-KA",
+      "platform": "Sahaaya 2.0",
+      "portal": "https://bbmp.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "tg_ghmc",
+      "name": "Greater Hyderabad Municipal Corporation (GHMC)",
+      "state_id": "IN-TG",
+      "platform": "MyGHMC / IGS",
+      "portal": "https://igs.ghmc.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "tn_gcc",
+      "name": "Greater Chennai Corporation (GCC)",
+      "state_id": "IN-TN",
+      "platform": "Namma Chennai / GCC PGR",
+      "portal": "https://chennaicorporation.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "mh_bmc",
+      "name": "Brihanmumbai Municipal Corporation (BMC / MCGM)",
+      "state_id": "IN-MH",
+      "platform": "BMC Citizen Portal",
+      "portal": "https://portal.mcgm.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "mh_pmc",
+      "name": "Pune Municipal Corporation (PMC)",
+      "state_id": "IN-MH",
+      "platform": "PMC Care",
+      "portal": "https://complaint.pmc.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "dl_mcd",
+      "name": "Municipal Corporation of Delhi (MCD)",
+      "state_id": "IN-DL",
+      "platform": "MCD 311 / PGMS",
+      "portal": "https://mcdonline.nic.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "pb_amritsar_mc",
+      "name": "Municipal Corporation Amritsar",
+      "state_id": "IN-PB",
+      "platform": "Punjab mSeva (DIGIT PGR)",
+      "portal": "https://mseva.lgpunjab.gov.in/",
+      "classification": "authorization_required"
+    },
+    {
+      "id": "pb_ludhiana_mc",
+      "name": "Municipal Corporation Ludhiana",
+      "state_id": "IN-PB",
+      "platform": "Punjab mSeva (DIGIT PGR)",
+      "portal": "https://mseva.lgpunjab.gov.in/",
+      "classification": "authorization_required"
+    },
+    {
+      "id": "rj_jmc",
+      "name": "Jaipur Municipal Corporation",
+      "state_id": "IN-RJ",
+      "platform": "Rajasthan Sampark / JMC",
+      "portal": "https://sampark.rajasthan.gov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "wb_kmc",
+      "name": "Kolkata Municipal Corporation (KMC)",
+      "state_id": "IN-WB",
+      "platform": "KMC Citizen Portal",
+      "portal": "https://www.kmcgov.in/",
+      "classification": "portal_only"
+    },
+    {
+      "id": "ch_mc",
+      "name": "Municipal Corporation Chandigarh",
+      "state_id": "IN-CH",
+      "platform": "Chandigarh MC Portal",
+      "portal": "https://mcchandigarh.gov.in/",
+      "classification": "portal_only"
+    }
+  ]
+}

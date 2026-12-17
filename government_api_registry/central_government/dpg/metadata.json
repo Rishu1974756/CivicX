@@ -1,0 +1,31 @@
+{
+  "jurisdiction_type": "central_government",
+  "country": "India",
+  "slug": "dpg",
+  "authority_name": "Directorate of Public Grievances (DPG)",
+  "platform_name": "Cabinet Secretariat DPG / CPGRAMS Portal",
+  "official_website": "https://dpg.gov.in/",
+  "official_api_docs": "Routed via DARPG / CPGRAMS (pgportal.gov.in)",
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen login via pgportal.gov.in / DPG escalation workflows",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Central ministries/banking/railways/telecom escalations"
+  ],
+  "required_fields": [
+    "Citizen profile",
+    "Ministry",
+    "Prior grievance reference",
+    "Detailed description"
+  ],
+  "image_requirements": "Optional PDF/supporting evidence",
+  "gps_requirements": "Not mandatory; address text required",
+  "technical_contact": "dpg.gov.in",
+  "verification_source": "https://dpg.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "authorization_status": "portal_only"
+}

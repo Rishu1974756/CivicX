@@ -1,0 +1,32 @@
+{
+  "authority_id": "punjab_mseva",
+  "authority_name": "Punjab mSeva / Municipal PGR (DIGIT Stack)",
+  "level": "state",
+  "states": ["Punjab"],
+  "cities": ["ALL"],
+  "supported_sectors": ["roads", "water_supply", "street_lighting", "drainage_sewerage", "garbage", "public_toilets"],
+  "category_mappings": {
+    "road_pothole_damage": { "category_id": "DamageRoad", "category_name": "Damage Road / Pothole", "sector": "roads" },
+    "water_pipeline_leak": { "category_id": "NoWaterSupply", "category_name": "Water Supply / Pipeline Leak", "sector": "water_supply" },
+    "broken_streetlight": { "category_id": "StreetLightNotWorking", "category_name": "Street Light Not Working", "sector": "street_lighting" },
+    "garbage_dump": { "category_id": "GarbageNeedsTobeCleared", "category_name": "Garbage Needs To Be Cleared", "sector": "garbage" }
+  },
+  "sector_fallbacks": {
+    "roads": { "category_id": "DamageRoad", "category_name": "Road Maintenance", "sector": "roads" },
+    "water_supply": { "category_id": "NoWaterSupply", "category_name": "Water Supply Grievance", "sector": "water_supply" },
+    "street_lighting": { "category_id": "StreetLightNotWorking", "category_name": "Street Light Maintenance", "sector": "street_lighting" },
+    "drainage_sewerage": { "category_id": "BlockOrOverflowingDrain", "category_name": "Drainage & Sewerage", "sector": "drainage_sewerage" },
+    "garbage": { "category_id": "GarbageNeedsTobeCleared", "category_name": "Solid Waste & Sanitation", "sector": "garbage" },
+    "public_toilets": { "category_id": "PublicToiletMaintenance", "category_name": "Public Toilet Maintenance", "sector": "public_toilets" }
+  },
+  "required_fields": ["full_name", "mobile_number", "address", "formal_description"],
+  "image_requirements": { "required": false, "requires_public_url": false, "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"], "max_size_mb": 10.0 },
+  "gps_requirements": { "required": true, "requires_reverse_geocoded_address": true },
+  "auth_requirements": { "auth_type": "citizen_portal_login", "env_vars": [], "notes": "Portal handoff via mseva.lgpunjab.gov.in unless Punjab DIGIT PGR tenant credentials are configured." },
+  "submission_method": "official_portal_handoff",
+  "supports_status_retrieval": false,
+  "official_documentation_ref": "data/knowledge/digit_pgr_citizen_guide.md",
+  "official_portal_url": "https://mseva.lgpunjab.gov.in/",
+  "priority": 75,
+  "description": "Department of Local Government, Punjab mSeva municipal grievance portal built on DIGIT PGR."
+}

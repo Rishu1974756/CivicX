@@ -1,0 +1,61 @@
+{
+  "jurisdiction_type": "central_government",
+  "country": "India",
+  "slug": "swachhata",
+  "authority_name": "Swachhata MoHUA (Swachh Bharat Mission - Urban)",
+  "platform_name": "Swachhata Citizen Grievance API v2.2",
+  "official_website": "https://swachh.city/",
+  "official_api_docs": "data/knowledge/Integrate_With_Swachhata_App_V2.2.pdf",
+  "openapi_or_postman": "PDF specification (v2.2) in repository data/knowledge/",
+  "auth_requirements": "Partner vendor_name + access_key + IP whitelisting by MoHUA/Janagraaha",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [
+    "POST http://api.swachh.city/sbm/v1/post-complaint"
+  ],
+  "status_endpoints": [
+    "GET http://api.swachh.city/sbm/v1/getComplaints"
+  ],
+  "supported_categories": [
+    "dead_animals",
+    "dustbins_not_cleaned",
+    "garbage_dump",
+    "garbage_vehicle_not_arrived",
+    "sweeping_not_done",
+    "public_toilet_no_electricity",
+    "public_toilet_no_water",
+    "public_toilet_blockage",
+    "public_toilet_unclean",
+    "open_manhole_or_drain",
+    "sewer_overflow",
+    "stagnant_water",
+    "fecal_waste_disposal",
+    "construction_debris",
+    "burning_garbage",
+    "open_defecation",
+    "septic_tank_overflow",
+    "yellow_spot_urination",
+    "cleanliness_target_unit",
+    "unsafe_manhole_entry"
+  ],
+  "required_fields": [
+    "vendor_name",
+    "access_key",
+    "mobileNumber",
+    "categoryId",
+    "complaintLatitude",
+    "complaintLongitude",
+    "complaintLocation",
+    "complaintLandmark",
+    "fullName",
+    "deviceOs",
+    "file"
+  ],
+  "image_requirements": "Publicly retrievable image URL required in `file` parameter",
+  "gps_requirements": "complaintLatitude and complaintLongitude required",
+  "technical_contact": "MoHUA Swachhata Partner Support via swachh.city",
+  "verification_source": "https://www.swachh.city/assets/files/Integrate_With_Swachhata_App_V2.2.pdf | https://old.swachh.city/help",
+  "verification_date": "2026-12-16",
+  "classification": "documentation_available",
+  "authorization_status": "authorization_required"
+}

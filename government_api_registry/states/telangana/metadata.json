@@ -1,0 +1,40 @@
+{
+  "jurisdiction_type": "state",
+  "state_id": "IN-TG",
+  "state_name": "Telangana",
+  "authority_name": "Telangana Prajavani & GHMC MyGHMC",
+  "platform_name": "Telangana Prajavani & GHMC MyGHMC",
+  "official_website": "https://www.telangana.gov.in/",
+  "official_api_docs": null,
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen portal login / OTP",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Roads & Potholes",
+    "Sanitation",
+    "Water Supply",
+    "Streetlights",
+    "Drainage"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "District/ULB",
+    "Description",
+    "Location/GPS"
+  ],
+  "image_requirements": "Supported on official portal where attachment step is available",
+  "gps_requirements": "Address/locality mandatory; GPS coordinates preserved in CivicX handoff summary",
+  "technical_contact": "State IT / Portal Helpdesk (https://www.telangana.gov.in/)",
+  "verification_source": "https://www.telangana.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "notes": "State Prajavani & Hyderabad GHMC citizen grievance portal (igs.ghmc.gov.in)",
+  "darpg_reported_integration": "cpgrams_map_label",
+  "darpg_third_party_access": "unverified",
+  "darpg_enabled": false,
+  "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11",
+  "darpg_notes": "Map labels conflict with report aggregate counts; confirm with DARPG before relying on classification."
+}

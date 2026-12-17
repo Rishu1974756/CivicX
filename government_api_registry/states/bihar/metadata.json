@@ -1,0 +1,40 @@
+{
+  "jurisdiction_type": "state",
+  "state_id": "IN-BR",
+  "state_name": "Bihar",
+  "authority_name": "Bihar Lok Shikayat (Right to Public Grievance Redressal)",
+  "platform_name": "Bihar Lok Shikayat (Right to Public Grievance Redressal)",
+  "official_website": "https://lokshikayat.bihar.gov.in/",
+  "official_api_docs": null,
+  "openapi_or_postman": null,
+  "auth_requirements": "Citizen portal login / OTP",
+  "sandbox_available": false,
+  "production_auth_required": true,
+  "submission_endpoints": [],
+  "status_endpoints": [],
+  "supported_categories": [
+    "Roads & Potholes",
+    "Sanitation",
+    "Water Supply",
+    "Streetlights",
+    "Drainage"
+  ],
+  "required_fields": [
+    "Citizen identity",
+    "District/ULB",
+    "Description",
+    "Location/GPS"
+  ],
+  "image_requirements": "Supported on official portal where attachment step is available",
+  "gps_requirements": "Address/locality mandatory; GPS coordinates preserved in CivicX handoff summary",
+  "technical_contact": "State IT / Portal Helpdesk (https://lokshikayat.bihar.gov.in/)",
+  "verification_source": "https://lokshikayat.bihar.gov.in/",
+  "verification_date": "2026-12-16",
+  "classification": "portal_only",
+  "notes": "Citizen login portal for public grievance redressal",
+  "darpg_reported_integration": "forward_map_label",
+  "darpg_third_party_access": "unverified",
+  "darpg_enabled": false,
+  "darpg_source": "https://www.darpg.gov.in/static/uploads/2026/12/f4c3898d524775cc6ac990b4204942bd.pdf#page=11",
+  "darpg_notes": "Map labels conflict with report aggregate counts; confirm with DARPG before relying on classification."
+}
