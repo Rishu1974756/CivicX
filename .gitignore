@@ -9,3 +9,25 @@ dist/
 credentials.json
 token.json
 chroma_db/
+.model_cache/
+backend/.model_cache/
+# Flutter generated files
+mobile/build/
+mobile/.dart_tool/
+mobile/.idea/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# Sensitive files
+.env
+.env.*
+!.env.example
+**/key.properties
+*.jks
+*.keystore
+
+# Generated applications
+*.apk
+*.aab
